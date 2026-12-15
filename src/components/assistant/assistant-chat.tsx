@@ -1,0 +1,77 @@
+"use client";
+
+import { FormEvent, useState, useTransition } from "react";
+import { ArrowUp, Check, LoaderCircle, Sparkles } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { confirmAssistantDrafts, sendAssistantMessage, AssistantActionResult } from "@/app/(app)/assistant/actions";
+import { draftMetadataSchema, type DraftMetadata } from "@/lib/ai/draft-schema";
+import { formatCurrency } from "@/lib/finance/money";
+
+type ChatMessage = { id: string; role: "user" | "assistant"; content: string; metadata: unknown };
+
+export function AssistantChat({ conversationId, messages }: { conversationId: string; messages: ChatMessage[] }) {
+  const router = useRouter();
+  const [isPending, startTransition] = useTransition();
+  const [message, setMessage] = useState("");
+  const [result, setResult] = useState<AssistantActionResult | null>(null);
+  const [confirmingId, setConfirmingId] = useState<string | null>(null);
+
+  function handleSend(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const formData = new FormData(event.currentTarget);
+    startTransition(async () => {
+      const response = await sendAssistantMessage(formData);
+      setResult(response);
+      if (response.ok) {
+        setMessage("");
+        router.refresh();
+      }
+    });
+  }
+
+  function handleConfirm(id: string) {
+    setConfirmingId(id);
+    startTransition(async () => {
+      const response = await confirmAssistantDrafts(id);
+      setResult(response);
+      setConfirmingId(null);
+      if (response.ok) router.refresh();
+    });
+  }
+
+  return <div className="page-stack assistant-page">
+    <div className="page-heading"><div><p className="eyebrow">FRUGALITE</p><h1>AI Assistant</h1><p className="muted">Log an activity or ask a question about verified records.</p></div><span className="private-chip"><Sparkles size={13} /> Private chat</span></div>
+    <section className="panel chat-panel" aria-label="Frugalite assistant conversation">
+      <div className="chat-history" aria-live="polite">
+        {messages.length === 0 && <div className="chat-welcome"><span className="empty-icon"><Sparkles size={19} /></span><strong>What would you like to keep track of?</strong><span>Try “I spent ₦3,500 on food today” or ask about your spending.</span><div className="prompt-examples"><span>“I received ₦85,000 from a client.”</span><span>“How much did I spend this month?”</span></div></div>}
+        {messages.map((item) => {
+          const metadata = draftMetadataSchema.safeParse(item.metadata);
+          return <article key={item.id} className={`chat-message ${item.role === "user" ? "chat-user" : "chat-assistant"}`}>
+            {item.role === "assistant" && <span className="assistant-message-icon"><Sparkles size={13} /></span>}
+            <div className="message-body"><p>{item.content}</p>
+              {metadata.success && <DraftPreview metadata={metadata.data} messageId={item.id} confirming={confirmingId === item.id} disabled={isPending} onConfirm={handleConfirm} />}
+            </div>
+          </article>;
+        })}
+        {isPending && <div className="thinking-state"><LoaderCircle size={15} className="spin-icon" /> Checking your message…</div>}
+      </div>
+      {result && <p className={`form-message chat-result ${result.ok ? "form-success" : "form-error"}`} role="status">{result.message}</p>}
+      <form className="chat-composer" onSubmit={handleSend}>
+        <input type="hidden" name="conversation_id" value={conversationId} />
+        <label htmlFor="assistant-message" className="sr-only">Message Frugalite</label>
+        <textarea id="assistant-message" name="content" required maxLength={2000} rows={2} value={message} onChange={(event) => setMessage(event.target.value)} placeholder="Message Frugalite…" />
+        <button className="send-button" type="submit" disabled={isPending || !message.trim()} aria-label="Send message"><ArrowUp size={18} /></button>
+      </form>
+      <p className="chat-footnote">Check transaction details before confirming. AI responses can make mistakes.</p>
+    </section>
+  </div>;
+}
+
+function DraftPreview({ metadata, messageId, confirming, disabled, onConfirm }: {
+  metadata: DraftMetadata; messageId: string; confirming: boolean; disabled: boolean; onConfirm: (id: string) => void;
+}) {
+  return <div className="draft-preview">
+    {metadata.drafts.map((draft) => <div className="draft-row" key={draft.draft_id}><span className="draft-mark"><Check size={13} /></span><div><strong>{draft.description}</strong><span>{draft.category_name} · {draft.transaction_date} · {draft.scope}</span></div><b>{formatCurrency(draft.amount)}</b></div>)}
+    {metadata.status === "pending" ? <button type="button" className="button button-primary draft-confirm" onClick={() => onConfirm(messageId)} disabled={confirming || disabled}>{confirming ? "Saving…" : <><Check size={14} /> Confirm and save {metadata.drafts.length > 1 ? "transactions" : "transaction"}</>}</button> : <p className="draft-saved"><Check size={14} /> Confirmed and saved</p>}
+  </div>;
+}

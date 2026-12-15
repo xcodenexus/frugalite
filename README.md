@@ -18,7 +18,7 @@ The supplied mobile and desktop visual references remain local and are ignored b
 
 ## Configuration
 
-Supabase authentication and the initial schema are ready to configure. Follow [Supabase setup](docs/SUPABASE_SETUP.md) and copy `.env.example` to `.env.local`. The AI integration is not configured yet. Never commit a real `.env` file or production credentials.
+Supabase authentication and the initial schema are ready to configure. Follow [Supabase setup](docs/SUPABASE_SETUP.md) and copy `.env.example` to `.env.local`. The assistant uses an optional server-only AI key; see [AI setup](docs/AI.md). Never commit a real `.env` file or production credentials.
 
 ## Local development
 
