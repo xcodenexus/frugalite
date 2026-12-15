@@ -8,7 +8,7 @@ The supplied workspace contained two local Figma reference screenshots and no ap
 | --- | --- |
 | 0. Requirements foundation | PRD, repository conventions, security baseline (current checkpoint) |
 | 1. App shell | Next.js structure, design tokens, sidebar/mobile navigation and responsive page shell (implemented; dependency install/build verification blocked by npm registry access) |
-| 2. Data/auth | Supabase schema and migrations, RLS policies, authentication and profile |
+| 2. Data/auth | Supabase schema and migrations, RLS policies, authentication and profile (implemented; live database validation pending project credentials) |
 | 3. Finance core | Transaction forms/list, ownership checks, deterministic financial calculations |
 | 4. AI | Provider interface, initial Anthropic adapter, structured extraction and safe confirmation flow |
 | 5. Insights | Dashboard and analytics driven by verified records |

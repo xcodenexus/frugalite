@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { BarChart3, Home, LayoutDashboard, Menu, MessageCircle, ReceiptText, Settings2, Sparkles, WalletCards, X } from "lucide-react";
 import { useState } from "react";
+import { signOut } from "@/app/logout/actions";
 
 const navigation = [
   { href: "/", label: "Dashboard", icon: LayoutDashboard },
@@ -14,7 +15,7 @@ const navigation = [
   { href: "/recaps", label: "Financial Recaps", icon: Sparkles },
 ];
 
-export function AppShell({ children }: { children: React.ReactNode }) {
+export function AppShell({ children, displayName = "Your account" }: { children: React.ReactNode; displayName?: string }) {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
   const isActive = (href: string) => href === "/" ? pathname === "/" : pathname.startsWith(href);
@@ -27,7 +28,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <nav className="side-nav">
           {navigation.map(({ href, label, icon: Icon }) => <Link key={href} href={href} aria-current={isActive(href) ? "page" : undefined} className={`nav-link ${isActive(href) ? "nav-link-active" : ""}`} onClick={() => setMenuOpen(false)}><Icon size={17} strokeWidth={1.8} /><span>{label}</span></Link>)}
         </nav>
-        <div className="sidebar-bottom"><Link href="/settings" aria-current={isActive("/settings") ? "page" : undefined} className={`nav-link ${isActive("/settings") ? "nav-link-active" : ""}`}><Settings2 size={17} strokeWidth={1.8} /><span>Settings</span></Link><div className="profile-mini"><span className="avatar">F</span><span><strong>Your account</strong><small>Personal finance</small></span></div></div>
+        <div className="sidebar-bottom"><Link href="/settings" aria-current={isActive("/settings") ? "page" : undefined} className={`nav-link ${isActive("/settings") ? "nav-link-active" : ""}`}><Settings2 size={17} strokeWidth={1.8} /><span>Settings</span></Link><form action={signOut}><button className="nav-link signout-link" type="submit">Sign out</button></form><div className="profile-mini"><span className="avatar">{displayName.trim().charAt(0).toUpperCase() || "F"}</span><span><strong>{displayName}</strong><small>Personal finance</small></span></div></div>
       </aside>
 
       {menuOpen && <button className="mobile-scrim" aria-label="Close navigation" onClick={() => setMenuOpen(false)} />}
