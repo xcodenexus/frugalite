@@ -4,7 +4,7 @@ Frugalite is a personal and small-business finance app focused on accurate trans
 
 ## Project status
 
-This repository is at the requirements foundation stage. It currently contains the product brief, implementation plan, security baseline, and supplied design references. Application code and Supabase credentials have not yet been added.
+The responsive app shell is in place. The data, authentication, and feature stages are being added incrementally. Local design references remain ignored by Git.
 
 ## Documentation
 
@@ -18,4 +18,8 @@ The supplied mobile and desktop visual references remain local and are ignored b
 
 ## Configuration
 
-No credentials are required at this stage. Future local setup instructions and a `.env.example` will be added alongside the first application integration. Never commit a real `.env` file or production credentials.
+The Supabase and AI integrations are not configured yet. A `.env.example` and exact setup steps will be added with those stages. Never commit a real `.env` file or production credentials.
+
+## Local development
+
+Requires Node.js 20 or newer. Install dependencies with `npm install`, then run `npm run dev`. Use `npm run typecheck` and `npm run build` before deployment.

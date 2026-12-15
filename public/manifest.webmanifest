@@ -1,0 +1,10 @@
+{
+  "name": "Frugalite",
+  "short_name": "Frugalite",
+  "description": "A calmer way to understand and manage your money.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#fbf7f2",
+  "theme_color": "#fbf7f2",
+  "icons": []
+}
