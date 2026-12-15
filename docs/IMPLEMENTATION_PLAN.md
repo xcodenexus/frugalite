@@ -1,0 +1,36 @@
+# Implementation plan
+
+The supplied workspace contained two local Figma reference screenshots and no application source, package manifest, or Git history. The screenshots are intentionally excluded from Git and remain available only in the local workspace. They show a warm terracotta-and-cream mobile/desktop finance app with dashboard, assistant, transactions, analytics, budgets, and settings views.
+
+## Checkpoints
+
+| Commit stage | Deliverable |
+| --- | --- |
+| 0. Requirements foundation | PRD, repository conventions, security baseline (current checkpoint) |
+| 1. App shell | Next.js structure, design tokens, sidebar/mobile navigation and responsive page shell |
+| 2. Data/auth | Supabase schema and migrations, RLS policies, authentication and profile |
+| 3. Finance core | Transaction forms/list, ownership checks, deterministic financial calculations |
+| 4. AI | Provider interface, initial Anthropic adapter, structured extraction and safe confirmation flow |
+| 5. Insights | Dashboard and analytics driven by verified records |
+| 6. Planning/recaps | Budgets, goals, stored period recaps, export path |
+| 7. Hardening | PWA, security review, reliability, operational/deployment documentation |
+
+## Repository layout target
+
+```text
+src/
+  app/                 Next.js routes and layouts
+  components/          Reusable visual components
+  features/            Domain UI for transactions, budgets, recaps, chat
+  lib/                 Auth, validation, database and shared utilities
+  server/              Server-only services and provider adapters
+  types/               Shared domain types
+supabase/
+  migrations/          Versioned SQL schema and RLS policies
+docs/                  Product, architecture, security and stage notes
+public/                PWA manifest and app icons
+```
+
+## Verification approach
+
+At each stage, inspect the diff and run the checks appropriate to the changed area (type checking/build, migration/RLS inspection, and focused security review). Do not use real secrets or production financial data. Report checks and limitations in the corresponding commit notes. This is a plan; it does not claim that future checks have already run.
