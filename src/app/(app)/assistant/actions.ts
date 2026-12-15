@@ -5,25 +5,15 @@ import { z } from "zod";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { getLagosToday, resolveReportingPeriod } from "@/lib/finance/date-period";
 import { formatCurrency } from "@/lib/finance/money";
-import { answerFromVerifiedFacts, type VerifiedPeriodSummary } from "@/server/ai/answers";
+import { answerFromVerifiedFacts } from "@/server/ai/answers";
 import { extractTransactions, answerFinancialQuestion } from "@/server/ai/service";
 import { prepareTransactionDrafts } from "@/server/ai/drafts";
 import { draftMetadataSchema } from "@/lib/ai/draft-schema";
+import { parsePeriodSummary } from "@/lib/finance/period-summary";
 
 export type AssistantActionResult = { ok: true; message: string } | { ok: false; message: string };
 
 function reply(message: string, ok = true): AssistantActionResult { return { ok, message }; }
-
-const summarySchema = z.object({
-  transaction_count: z.number().int().nonnegative(),
-  income: z.string(), expenses: z.string(), refunds: z.string(), savings_contributions: z.string(), transfers: z.string(),
-  net_cash_flow: z.string(), savings_rate_percent: z.string(),
-  expenses_by_category: z.array(z.object({ category_id: z.string().nullable(), category_name: z.string(), amount: z.string() })),
-  income_by_source: z.array(z.object({ source: z.string(), amount: z.string() })),
-  highest_expense: z.object({ id: z.string(), description: z.string(), amount: z.string(), transaction_date: z.string() }).nullable(),
-  most_frequent_items: z.array(z.object({ item: z.string(), count: z.number().int().nonnegative() })),
-  business_revenue: z.string(), business_expenses: z.string(), business_gross_profit: z.string(),
-}).strict();
 
 function mapProviderError(error: string) {
   if (error === "not_configured") return "AI is not configured yet. You can still record transactions manually.";
@@ -82,18 +72,18 @@ export async function sendAssistantMessage(formData: FormData): Promise<Assistan
   let metadata: unknown = { type: "text" };
   if (isQuestion(parsed.data)) {
     const period = resolveReportingPeriod(parsed.data, today);
-    const { data: summaryData, error } = await supabase.rpc("get_financial_period_summary", { p_start: period.start, p_end: period.end });
-    const facts = summarySchema.safeParse(summaryData);
-    if (error || !facts.success) {
+    const { data: summaryData, error } = await supabase.rpc("get_financial_period_summary_v2", { p_start: period.start, p_end: period.end });
+    const facts = parsePeriodSummary(summaryData);
+    if (error || !facts) {
       responseText = "I couldn’t retrieve verified figures for that period. Check your saved transactions and try again.";
     } else {
-      const knownAnswer = answerFromVerifiedFacts(parsed.data, period, facts.data as VerifiedPeriodSummary);
+      const knownAnswer = answerFromVerifiedFacts(parsed.data, period, facts);
       if (knownAnswer) {
         responseText = knownAnswer;
       } else {
-        const ai = await answerFinancialQuestion({ messages, verifiedFacts: { period, summary: facts.data } });
+        const ai = await answerFinancialQuestion({ messages, verifiedFacts: { period, summary: facts } });
         if (!ai.ok) responseText = mapProviderError(ai.error);
-        else if (/[₦]|\bNGN\b|\b\d/.test(ai.value.reply)) responseText = `For ${period.label}, your verified income was ${formatCurrency(facts.data.income)} and spending after refunds was ${formatCurrency(facts.data.expenses)}. Ask about a category, savings, business results, or largest expense for a precise figure.`;
+        else if (/[₦]|\bNGN\b|\b\d/.test(ai.value.reply)) responseText = `For ${period.label}, your verified income was ${formatCurrency(facts.income)} and spending after refunds was ${formatCurrency(facts.expenses)}. Ask about a category, savings, business results, or largest expense for a precise figure.`;
         else responseText = ai.value.reply;
       }
     }

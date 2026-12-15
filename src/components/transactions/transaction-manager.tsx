@@ -26,7 +26,7 @@ type TransactionItem = {
   notes: string | null;
 };
 
-type Filters = { q: string; kind: string; category: string; from: string; to: string };
+type Filters = { q: string; kind: string; category: string; from: string; to: string; item: string; source: string };
 type FormState = Omit<TransactionItem, "id" | "category_name">;
 
 const initialForm: FormState = {
@@ -133,6 +133,8 @@ export function TransactionManager({
   if (filters.category) query.set("category", filters.category);
   if (filters.from) query.set("from", filters.from);
   if (filters.to) query.set("to", filters.to);
+  if (filters.item) query.set("item", filters.item);
+  if (filters.source) query.set("source", filters.source);
   const previousParams = new URLSearchParams(query.toString());
   previousParams.set("page", String(page - 1));
   const nextParams = new URLSearchParams(query.toString());
@@ -186,12 +188,14 @@ export function TransactionManager({
         <label className="search-field"><span aria-hidden="true">⌕</span><input type="search" name="q" maxLength={80} defaultValue={filters.q} placeholder="Search descriptions" aria-label="Search transactions" /></label>
         <select name="kind" aria-label="Filter by type" defaultValue={filters.kind}><option value="">All types</option><option value="income">Income</option><option value="expense">Expenses</option><option value="refund">Refunds</option><option value="transfer">Transfers</option><option value="savings_contribution">Savings</option></select>
         <select name="category" aria-label="Filter by category" defaultValue={filters.category}><option value="">All categories</option>{categories.map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}</select>
+        <input className="text-filter" type="search" name="item" maxLength={80} defaultValue={filters.item} placeholder="Item" aria-label="Filter by item" />
+        <input className="text-filter" type="search" name="source" maxLength={80} defaultValue={filters.source} placeholder="Income source" aria-label="Filter by income source" />
         <label className="date-filter"><span>From</span><input type="date" name="from" defaultValue={filters.from} aria-label="Start date" /></label>
         <label className="date-filter"><span>To</span><input type="date" name="to" defaultValue={filters.to} aria-label="End date" /></label>
         <button className="button button-outline filter-submit" type="submit">Filter</button>
       </form>
 
-      {loadError ? <div className="ledger-empty"><strong>We couldn’t load your transactions</strong><span>Refresh the page to try again.</span></div> : transactions.length === 0 ? <div className="ledger-empty"><span className="empty-icon"><ArrowDownLeft size={18} /></span><strong>{total === 0 ? "No transactions found" : "No transactions on this page"}</strong><span>{filters.q || filters.kind || filters.category || filters.from || filters.to ? "Try changing or clearing your filters." : "Your saved entries will appear here."}</span></div> : <div className="transaction-list">
+      {loadError ? <div className="ledger-empty"><strong>We couldn’t load your transactions</strong><span>Refresh the page to try again.</span></div> : transactions.length === 0 ? <div className="ledger-empty"><span className="empty-icon"><ArrowDownLeft size={18} /></span><strong>{total === 0 ? "No transactions found" : "No transactions on this page"}</strong><span>{filters.q || filters.kind || filters.category || filters.from || filters.to || filters.item || filters.source ? "Try changing or clearing your filters." : "Your saved entries will appear here."}</span></div> : <div className="transaction-list">
         {transactions.map((transaction) => <article className="transaction-row" key={transaction.id}>
           <span className={`transaction-kind-icon kind-${transaction.kind}`}>{transaction.kind === "income" ? <ArrowDownLeft size={16} /> : transaction.kind === "transfer" ? <ArrowLeftRight size={16} /> : <ArrowUpRight size={16} />}</span>
           <div className="transaction-details"><strong>{transaction.description}</strong><span>{transaction.category_name} · {dateLabel(transaction.transaction_date)} · {transaction.scope}</span>{transaction.merchant_or_recipient && <small>{transaction.merchant_or_recipient}</small>}</div>

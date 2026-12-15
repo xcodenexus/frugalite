@@ -25,9 +25,11 @@ export default async function TransactionsPage({ searchParams }: { searchParams:
   const category = uuidPattern.test(getSingle(params.category)) ? getSingle(params.category) : "";
   const from = validDate(getSingle(params.from));
   const to = validDate(getSingle(params.to));
+  const item = getSingle(params.item).trim().slice(0, 80);
+  const source = getSingle(params.source).trim().slice(0, 80);
   const requestedPage = Number.parseInt(getSingle(params.page), 10);
   const page = Number.isSafeInteger(requestedPage) && requestedPage >= 0 ? Math.min(requestedPage, 100_000) : 0;
-  const filters = { q: search, kind, category, from, to };
+  const filters = { q: search, kind, category, from, to, item, source };
   const supabase = await createSupabaseServerClient();
   if (!supabase) return <TransactionManager categories={[]} accounts={[]} transactions={[]} filters={filters} page={0} pageSize={pageSize} total={0} loadError today="" />;
   const { data: { user } } = await supabase.auth.getUser();
@@ -46,9 +48,12 @@ export default async function TransactionsPage({ searchParams }: { searchParams:
     .eq("user_id", user.id)
     .order("transaction_date", { ascending: false })
     .order("created_at", { ascending: false });
-  if (search) transactionQuery = transactionQuery.ilike("description", `%${search.replace(/[\\%_*]/g, "\\$&")}%`);
+  const likePattern = (value: string) => `%${value.replace(/[\\%_*]/g, "\\$&")}%`;
+  if (search) transactionQuery = transactionQuery.ilike("description", likePattern(search));
   if (kind) transactionQuery = transactionQuery.eq("kind", kind);
   if (category) transactionQuery = transactionQuery.eq("category_id", category);
+  if (item) transactionQuery = transactionQuery.ilike("item_name", likePattern(item));
+  if (source) transactionQuery = transactionQuery.ilike("income_source", likePattern(source));
   if (from) transactionQuery = transactionQuery.gte("transaction_date", from);
   if (to) transactionQuery = transactionQuery.lte("transaction_date", to);
   const { data: transactionData, error, count } = await transactionQuery.range(page * pageSize, page * pageSize + pageSize - 1);

@@ -11,7 +11,7 @@ The supplied workspace contained two local Figma reference screenshots and no ap
 | 2. Data/auth | Supabase schema and migrations, RLS policies, authentication and profile (implemented; live database validation pending project credentials) |
 | 3. Finance core | Transaction forms/list, ownership checks, deterministic financial calculations (implemented; focused arithmetic tests pass, full app build pending dependency access) |
 | 4. AI | Provider interface, initial Anthropic adapter, structured extraction and safe confirmation flow (implemented; live API check pending a user API key) |
-| 5. Insights | Dashboard and analytics driven by verified records |
+| 5. Insights | Dashboard and analytics driven by verified records (implemented; live data validation pending Supabase project setup) |
 | 6. Planning/recaps | Budgets, goals, stored period recaps, export path |
 | 7. Hardening | PWA, security review, reliability, operational/deployment documentation |
 

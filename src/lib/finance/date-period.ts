@@ -18,6 +18,23 @@ function monthStart(year: number, monthIndex: number): string {
   return isoDate(new Date(Date.UTC(year, monthIndex, 1)));
 }
 
+export function getMonthPeriod(today: string, offset = 0): ReportingPeriod {
+  const current = utcDate(today);
+  const start = monthStart(current.getUTCFullYear(), current.getUTCMonth() + offset);
+  const nextStart = monthStart(current.getUTCFullYear(), current.getUTCMonth() + offset + 1);
+  const end = offset === 0 ? today : shiftDays(nextStart, -1);
+  const monthName = new Intl.DateTimeFormat("en-NG", { month: "long", timeZone: "UTC" }).format(utcDate(start));
+  return { start, end, label: monthName };
+}
+
+export function getWeekPeriod(today: string, offset = 0): ReportingPeriod {
+  const date = utcDate(today);
+  const mondayOffset = (date.getUTCDay() + 6) % 7;
+  const start = shiftDays(today, -mondayOffset + offset * 7);
+  const end = offset === 0 ? today : shiftDays(start, 6);
+  return { start, end, label: offset === 0 ? "This week" : offset === -1 ? "Last week" : "Week" };
+}
+
 export function getLagosToday(now = new Date()): string {
   const parts = new Intl.DateTimeFormat("en-CA", {
     timeZone: "Africa/Lagos", year: "numeric", month: "2-digit", day: "2-digit",
