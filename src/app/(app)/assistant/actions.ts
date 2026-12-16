@@ -121,9 +121,13 @@ export async function confirmAssistantDrafts(messageId: string): Promise<Assista
   if (parsed.data.status === "saved") return reply("These transactions have already been saved.");
 
   for (const draft of parsed.data.drafts) {
-    const { data: category, error: categoryError } = await supabase.from("categories").select("id,kind").eq("id", draft.category_id).maybeSingle();
-    const categoryMatches = category && (category.kind === "both" || (draft.kind === "income" && category.kind === "income") || (draft.kind !== "income" && category.kind === "expense"));
-    if (categoryError || !categoryMatches) return reply("A suggested category is no longer available. Record the transactions manually.", false);
+    if (draft.category_id) {
+      const { data: category, error: categoryError } = await supabase.from("categories").select("id,kind").eq("id", draft.category_id).maybeSingle();
+      const categoryMatches = category && (category.kind === "both" || (draft.kind === "income" && category.kind === "income") || (draft.kind !== "income" && category.kind === "expense"));
+      if (categoryError || !categoryMatches) return reply("A suggested category is no longer available. Record the transactions manually.", false);
+    } else if (draft.kind !== "savings_contribution") {
+      return reply("A transaction category is missing. Record this transaction manually.", false);
+    }
     const { error: insertError } = await supabase.from("transactions").insert({
       user_id: user.id,
       kind: draft.kind,

@@ -1,24 +1,7 @@
 import "server-only";
 import { formatCurrency } from "@/lib/finance/money";
 import type { ReportingPeriod } from "@/lib/finance/date-period";
-
-export type VerifiedPeriodSummary = {
-  transaction_count: number;
-  income: string;
-  expenses: string;
-  refunds: string;
-  savings_contributions: string;
-  transfers: string;
-  net_cash_flow: string;
-  savings_rate_percent: string;
-  expenses_by_category: Array<{ category_id: string | null; category_name: string; amount: string }>;
-  income_by_source: Array<{ source: string; amount: string }>;
-  highest_expense: { id: string; description: string; amount: string; transaction_date: string } | null;
-  most_frequent_items: Array<{ item: string; count: number }>;
-  business_revenue: string;
-  business_expenses: string;
-  business_gross_profit: string;
-};
+import type { PeriodSummary as VerifiedPeriodSummary } from "@/lib/finance/period-summary";
 
 export function answerFromVerifiedFacts(question: string, period: ReportingPeriod, facts: VerifiedPeriodSummary): string | null {
   const text = question.toLocaleLowerCase();

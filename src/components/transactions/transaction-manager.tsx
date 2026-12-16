@@ -61,7 +61,7 @@ export function TransactionManager({
   useEffect(() => { setIdempotencyKey(crypto.randomUUID()); }, []);
 
   const visibleCategories = useMemo(() => categories.filter((category) => {
-    if (form.kind === "transfer") return false;
+    if (form.kind === "transfer" || form.kind === "savings_contribution") return false;
     if (form.kind === "income") return category.kind === "income" || category.kind === "both";
     return category.kind === "expense" || category.kind === "both";
   }), [categories, form.kind]);
@@ -160,7 +160,7 @@ export function TransactionManager({
         </div>
         <div className="form-grid form-grid-three">
           <label>Type<select name="kind" value={form.kind} onChange={(event) => { const kind = event.target.value as FormState["kind"]; setValue("kind", kind); setValue("category_id", null); if (kind !== "transfer") setValue("transfer_account_id", null); }}><option value="expense">Expense</option><option value="income">Income</option><option value="transfer">Transfer</option><option value="refund">Refund</option><option value="savings_contribution">Savings contribution</option></select></label>
-          <label>Category<select required={form.kind !== "transfer"} name="category_id" value={field(form.category_id)} onChange={(event) => setValue("category_id", event.target.value || null)} disabled={form.kind === "transfer"}><option value="">{form.kind === "transfer" ? "Not applicable to transfers" : "Choose category"}</option>{visibleCategories.map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}</select></label>
+          <label>Category<select required={form.kind !== "transfer" && form.kind !== "savings_contribution"} name="category_id" value={field(form.category_id)} onChange={(event) => setValue("category_id", event.target.value || null)} disabled={form.kind === "transfer" || form.kind === "savings_contribution"}><option value="">{form.kind === "transfer" || form.kind === "savings_contribution" ? "Not used for this type" : "Choose category"}</option>{visibleCategories.map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}</select></label>
           <label>Finance type<select name="scope" value={form.scope} onChange={(event) => setValue("scope", event.target.value as FormState["scope"])}><option value="personal">Personal</option><option value="business">Business</option></select></label>
         </div>
         <div className="form-grid form-grid-three">

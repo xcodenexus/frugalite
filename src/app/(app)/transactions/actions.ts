@@ -57,8 +57,8 @@ async function validateUserAndSupabase() {
 }
 
 async function validateCategory(supabase: NonNullable<Awaited<ReturnType<typeof createSupabaseServerClient>>>, categoryId: string, kind: string) {
-  if (!categoryId) return kind === "transfer";
-  if (kind === "transfer") return false;
+  if (!categoryId) return kind === "transfer" || kind === "savings_contribution";
+  if (kind === "transfer" || kind === "savings_contribution") return false;
   const { data, error } = await supabase.from("categories").select("id, kind").eq("id", categoryId).maybeSingle();
   if (error || !data) return false;
   return data.kind === "both" || (kind === "income" && data.kind === "income") || (kind !== "income" && data.kind === "expense");

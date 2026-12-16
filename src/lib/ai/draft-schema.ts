@@ -10,7 +10,7 @@ export const transactionDraftSchema = z.object({
   transaction_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
   kind: z.enum(["income", "expense", "refund", "savings_contribution"]),
   scope: z.enum(["personal", "business"]),
-  category_id: z.string().uuid(),
+  category_id: z.string().uuid().nullable(),
   category_name: z.string().trim().min(1).max(60),
   merchant_or_recipient: z.string().max(120).nullable(),
   income_source: z.string().max(120).nullable(),

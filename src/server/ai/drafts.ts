@@ -30,7 +30,8 @@ export function prepareTransactionDrafts(
       ? categories.find((item) => item.name.toLocaleLowerCase() === transaction.category?.trim().toLocaleLowerCase())
       : undefined;
     const categoryMatchesType = category && (category.kind === "both" || (transaction.kind === "income" && category.kind === "income") || (transaction.kind !== "income" && category.kind === "expense"));
-    if (!amount || !date || !validDate(date) || !category || !categoryMatchesType) {
+    const categoryRequired = transaction.kind !== "savings_contribution";
+    if (!amount || !date || !validDate(date) || (categoryRequired && (!category || !categoryMatchesType))) {
       return { clarification: "I couldn’t verify every amount, date, and category. Please clarify the entry or add it manually in Transactions.", metadata: null };
     }
     drafts.push({
@@ -41,8 +42,8 @@ export function prepareTransactionDrafts(
       transaction_date: date,
       kind: transaction.kind as TransactionDraft["kind"],
       scope: transaction.scope,
-      category_id: category.id,
-      category_name: category.name,
+      category_id: categoryRequired ? category!.id : null,
+      category_name: categoryRequired ? category!.name : "Savings contribution",
       merchant_or_recipient: transaction.merchant_or_recipient,
       income_source: transaction.income_source,
       item_name: transaction.item_name,
