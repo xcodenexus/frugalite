@@ -24,6 +24,7 @@ Thumbs.db
 .turbo/
 .vercel/
 .supabase-home/
+.docker-config/
 
 # Private design references supplied for local implementation
 Screenshot 2026-12-15 234546.png

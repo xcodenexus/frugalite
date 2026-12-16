@@ -10,7 +10,7 @@ Install Docker Desktop for Windows from the [official Docker documentation](http
 docker info --format '{{.ServerVersion}}'
 ```
 
-If this reports that it cannot connect to the Docker API, the Supabase stack cannot start yet. The Docker command is present on this machine, but the engine was stopped when this guide was prepared.
+If this reports that it cannot connect to the Docker API, start Docker Desktop and wait for its engine to become ready before continuing.
 
 ## 2. Install project dependencies
 
@@ -32,7 +32,16 @@ npx supabase --version
 npx supabase start
 ```
 
-The repository already has `supabase/config.jsonc`, so do not run `supabase init` again. On the first start, Docker downloads the local database, Auth, API, Studio, and email testing images. This can take several minutes and needs a few gigabytes of free disk space.
+The repository already has `supabase/config.jsonc`, so do not run `supabase init` again. On the first start, Docker downloads the local database, Auth, API, Studio, and email testing images. This can take several minutes and needs a few gigabytes of free disk space. Local analytics collection is disabled because the app does not need the separate Supabase logs pipeline.
+
+If the Supabase CLI or Docker reports profile permission errors on this Windows PC, use workspace-local state paths in that terminal:
+
+```powershell
+$env:SUPABASE_HOME = "$PWD\.supabase-home"
+$env:DOCKER_CONFIG = "$PWD\.docker-config"
+```
+
+Both directories are ignored by Git. Keep Docker Desktop running while you use the local app.
 
 The local database applies the checked-in migrations in `supabase/migrations/`. The local config has email confirmation disabled to make development sign-up immediate; it contains no sample user or finance records. Studio is available at <http://127.0.0.1:54323> and the local email inbox is at <http://127.0.0.1:54324>.
 
