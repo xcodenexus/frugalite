@@ -94,7 +94,7 @@ Primary user: an individual tracking personal finances and optionally a small bu
 
 ### 4.8 PWA and mobile
 
-- Include manifest, icons, installable home-screen experience, offline-friendly app shell, mobile responsive chat, and safe-area support.
+- Include manifest, icons, installable home-screen experience, and an offline fallback limited to public shell assets. Do not cache private financial pages or API data. Support mobile chat and safe-area layouts.
 - Voice entry may use available browser capabilities with a graceful fallback.
 
 ## 5. Data and architecture requirements

@@ -12,8 +12,8 @@ The supplied workspace contained two local Figma reference screenshots and no ap
 | 3. Finance core | Transaction forms/list, ownership checks, deterministic financial calculations (implemented; focused arithmetic tests pass, full app build pending dependency access) |
 | 4. AI | Provider interface, initial Anthropic adapter, structured extraction and safe confirmation flow (implemented; live API check pending a user API key) |
 | 5. Insights | Dashboard and analytics driven by verified records (implemented; live data validation pending Supabase project setup) |
-| 6. Planning/recaps | Budgets, goals, stored period recaps, export path |
-| 7. Hardening | PWA, security review, reliability, operational/deployment documentation |
+| 6. Planning/recaps | Monthly category budgets, goal tracking through idempotent savings transactions, verified weekly/monthly recaps, profile and password settings (implemented; focused finance checks pass) |
+| 7. Hardening | Session refresh proxy, production-secure auth cookies, installable manifest/icon, offline fallback limited to public shell assets, security review and deployment notes (implemented; dependency install/build and live RLS checks remain blocked on local dependencies and project credentials) |
 
 ## Repository layout target
 
@@ -33,4 +33,4 @@ public/                PWA manifest and app icons
 
 ## Verification approach
 
-At each stage, inspect the diff and run the checks appropriate to the changed area (type checking/build, migration/RLS inspection, and focused security review). Do not use real secrets or production financial data. Report checks and limitations in the corresponding commit notes. This is a plan; it does not claim that future checks have already run.
+At each stage, inspect the diff and run the checks appropriate to the changed area (type checking/build, migration/RLS inspection, and focused security review). Do not use real secrets or production financial data. The arithmetic and date tests pass. Type checking, dependency-backed builds, live provider calls, and database RLS integration checks have not run: package registry access is blocked in this environment and no Supabase project credentials were supplied. A static review cannot prove the absence of security flaws. Screenshots remain local and ignored by Git. Report checks and limitations in the corresponding commit notes.
