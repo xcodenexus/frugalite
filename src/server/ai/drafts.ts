@@ -28,10 +28,6 @@ export function prepareTransactionDrafts(
       metadata: null,
     };
   }
-  if (extraction.transactions.some((transaction) => transaction.kind === "transfer")) {
-    return { clarification: "Transfers need two account choices. Add this one from Transactions so both accounts are recorded.", metadata: null };
-  }
-
   const drafts: TransactionDraft[] = [];
   for (const transaction of extraction.transactions) {
     const amount = transaction.amount ? normalizeAmount(transaction.amount) : null;

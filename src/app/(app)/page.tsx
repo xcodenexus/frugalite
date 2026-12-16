@@ -29,7 +29,7 @@ export default async function DashboardPage() {
   const [currentResult, previousResult, recentResult, categoriesResult] = await Promise.all([
     supabase.rpc("get_financial_period_summary_v2", { p_start: currentPeriod.start, p_end: currentPeriod.end }),
     supabase.rpc("get_financial_period_summary_v2", { p_start: previousPeriod.start, p_end: previousPeriod.end }),
-    supabase.from("transactions").select("id,kind,amount,description,transaction_date,category_id").eq("user_id", user.id).order("transaction_date", { ascending: false }).order("created_at", { ascending: false }).limit(5),
+    supabase.from("transactions").select("id,kind,amount,description,transaction_date,category_id").eq("user_id", user.id).neq("kind", "transfer").order("transaction_date", { ascending: false }).order("created_at", { ascending: false }).limit(5),
     supabase.from("categories").select("id,name"),
   ]);
   const current = parsePeriodSummary(currentResult.data);
@@ -49,7 +49,7 @@ export default async function DashboardPage() {
     <section className="balance-card" aria-label="Monthly cash flow">
       <div className="balance-topline"><span>NET CASH FLOW · {currentPeriod.label.toUpperCase()}</span><span className="currency-pill">NGN</span></div>
       <p className="balance-value">{current && hasActivity ? formatCurrency(current.net_cash_flow) : "—"}</p>
-      <p className="balance-note">Income minus expenses and savings contributions. Internal transfers are excluded.</p>
+      <p className="balance-note">Recorded income minus expenses and savings contributions.</p>
       <div className="balance-stats">
         <div><span><ArrowDownLeft size={14} /> Income</span><strong>{current && hasActivity ? formatCurrency(current.income) : "—"}</strong></div>
         <div><span><ArrowUpRight size={14} /> Expenses</span><strong>{current && hasActivity ? formatCurrency(current.expenses) : "—"}</strong></div>
@@ -65,8 +65,8 @@ export default async function DashboardPage() {
         <SpendingTrendChart summary={current} />
       </section>
       <section className="panel recent-panel">
-        <div className="panel-heading"><div><p className="eyebrow">LATEST ACTIVITY</p><h2>Recent transactions</h2></div><Link className="text-link" href="/transactions">View all <ArrowRight size={13} /></Link></div>
-        {recentResult.error ? <div className="empty-activity"><strong>We couldn’t load your activity</strong><span>Refresh the page to try again.</span></div> : recent.length ? <div className="recent-list">{recent.map((transaction) => <Link className="recent-row" key={transaction.id} href="/transactions"><span className={`recent-kind kind-${transaction.kind}`}>{transaction.kind === "income" ? <ArrowDownLeft size={15} /> : <ArrowUpRight size={15} />}</span><span className="recent-description"><strong>{transaction.description}</strong><small>{categoryNames.get(transaction.category_id ?? "") ?? "Uncategorized"} · {transaction.transaction_date}</small></span><b className={transaction.kind === "income" ? "positive-value" : "negative-value"}>{transaction.kind === "income" || transaction.kind === "refund" ? "+" : transaction.kind === "transfer" ? "↔ " : "−"}{formatCurrency(String(transaction.amount))}</b></Link>)}</div> : <div className="empty-activity"><span className="empty-icon"><Sparkles size={19} /></span><strong>No transactions yet</strong><span>Start by adding income or an expense.</span><Link href="/transactions" className="text-link">Record your first transaction <ArrowRight size={13} /></Link></div>}
+        <div className="panel-heading"><div><p className="eyebrow">LATEST ACTIVITY</p><h2>Recent transactions</h2></div><Link className="text-link" href="/transactions">View all transactions <ArrowRight size={13} /></Link></div>
+        {recentResult.error ? <div className="empty-activity"><strong>We couldn’t load your activity</strong><span>Refresh the page to try again.</span></div> : recent.length ? <div className="recent-list">{recent.map((transaction) => <Link className="recent-row" key={transaction.id} href="/transactions"><span className={`recent-kind kind-${transaction.kind}`}>{transaction.kind === "income" ? <ArrowDownLeft size={15} /> : <ArrowUpRight size={15} />}</span><span className="recent-description"><strong>{transaction.description}</strong><small>{categoryNames.get(transaction.category_id ?? "") ?? "Uncategorized"} · {transaction.transaction_date}</small></span><b className={transaction.kind === "income" ? "positive-value" : "negative-value"}>{transaction.kind === "income" || transaction.kind === "refund" ? "+" : "−"}{formatCurrency(String(transaction.amount))}</b></Link>)}</div> : <div className="empty-activity"><span className="empty-icon"><Sparkles size={19} /></span><strong>No transactions yet</strong><span>Start by adding income or an expense.</span><Link href="/transactions" className="text-link">Record your first transaction <ArrowRight size={13} /></Link></div>}
       </section>
     </div>
 

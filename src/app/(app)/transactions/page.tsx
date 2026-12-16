@@ -4,7 +4,7 @@ import { TransactionManager } from "@/components/transactions/transaction-manage
 
 export const metadata: Metadata = { title: "Transactions" };
 const pageSize = 20;
-const allowedKinds = new Set(["income", "expense", "transfer", "refund", "savings_contribution"]);
+const allowedKinds = new Set(["income", "expense", "refund", "savings_contribution"]);
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 function validDate(value: string | undefined): string {
@@ -31,21 +31,18 @@ export default async function TransactionsPage({ searchParams }: { searchParams:
   const page = Number.isSafeInteger(requestedPage) && requestedPage >= 0 ? Math.min(requestedPage, 100_000) : 0;
   const filters = { q: search, kind, category, from, to, item, source };
   const supabase = await createSupabaseServerClient();
-  if (!supabase) return <TransactionManager categories={[]} accounts={[]} transactions={[]} filters={filters} page={0} pageSize={pageSize} total={0} loadError today="" />;
+  if (!supabase) return <TransactionManager categories={[]} transactions={[]} filters={filters} page={0} pageSize={pageSize} total={0} loadError today="" />;
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return <TransactionManager categories={[]} accounts={[]} transactions={[]} filters={filters} page={0} pageSize={pageSize} total={0} loadError today="" />;
+  if (!user) return <TransactionManager categories={[]} transactions={[]} filters={filters} page={0} pageSize={pageSize} total={0} loadError today="" />;
 
-  const [categoriesResult, accountsResult] = await Promise.all([
-    supabase.from("categories").select("id, name, kind").order("name"),
-    supabase.from("accounts").select("id, name, kind").is("archived_at", null).order("name"),
-  ]);
+  const categoriesResult = await supabase.from("categories").select("id, name, kind").order("name");
   const categories = categoriesResult.data ?? [];
-  const accounts = accountsResult.data ?? [];
   const categoryNames = new Map(categories.map((item) => [item.id, item.name]));
 
   let transactionQuery = supabase.from("transactions")
-    .select("id,kind,scope,amount,description,transaction_date,category_id,account_id,transfer_account_id,merchant_or_recipient,income_source,business_project,item_name,notes", { count: "exact" })
+    .select("id,kind,scope,amount,description,transaction_date,category_id,merchant_or_recipient,income_source,business_project,item_name,notes", { count: "exact" })
     .eq("user_id", user.id)
+    .neq("kind", "transfer")
     .order("transaction_date", { ascending: false })
     .order("created_at", { ascending: false });
   const likePattern = (value: string) => `%${value.replace(/[\\%_*]/g, "\\$&")}%`;
@@ -64,5 +61,5 @@ export default async function TransactionsPage({ searchParams }: { searchParams:
   }));
   const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Lagos", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
 
-  return <TransactionManager categories={categories} accounts={accounts} transactions={transactions} filters={filters} page={page} pageSize={pageSize} total={count ?? 0} loadError={Boolean(error || categoriesResult.error || accountsResult.error)} today={today} />;
+  return <TransactionManager categories={categories} transactions={transactions} filters={filters} page={page} pageSize={pageSize} total={count ?? 0} loadError={Boolean(error || categoriesResult.error)} today={today} />;
 }

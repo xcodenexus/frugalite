@@ -18,7 +18,7 @@ export type ExtractedTransaction = {
   description: string;
   amount: string | null;
   transaction_date: string | null;
-  kind: "income" | "expense" | "transfer" | "refund" | "savings_contribution";
+  kind: "income" | "expense" | "refund" | "savings_contribution";
   scope: "personal" | "business";
   category: string | null;
   merchant_or_recipient: string | null;

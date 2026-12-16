@@ -23,7 +23,7 @@ export function answerFromVerifiedFacts(question: string, period: ReportingPerio
   if (/\b(income|earned|earning|received|revenue)\b/i.test(question)) return `Your recorded income for ${period.label} was ${formatCurrency(facts.income)}.`;
   if (/\b(saved|savings|contribution)\b/i.test(question)) return `Your recorded savings contributions for ${period.label} were ${formatCurrency(facts.savings_contributions)}.`;
   if (/\b(net cash flow|cash flow)\b/i.test(question)) return `Your net cash flow for ${period.label}, after expenses and savings contributions, was ${formatCurrency(facts.net_cash_flow)}.`;
-  if (/\b(balance|available money|how much.*left)\b/i.test(question)) return "I can’t verify an available balance yet. Add reliable opening balances to your accounts to track that.";
+  if (/\b(balance|available money|how much.*left)\b/i.test(question)) return "Frugalite totals the income and spending you record; it doesn’t track how much cash is currently on hand.";
   if (/\b(business|profit|gross)\b/i.test(question)) return `For ${period.label}, recorded business revenue was ${formatCurrency(facts.business_revenue)}, business expenses were ${formatCurrency(facts.business_expenses)}, and gross profit was ${formatCurrency(facts.business_gross_profit)}.`;
   if (/\b(biggest|largest|highest).*(purchase|expense|transaction)|\bmost expensive\b/i.test(question)) {
     return facts.highest_expense
@@ -35,7 +35,6 @@ export function answerFromVerifiedFacts(question: string, period: ReportingPerio
     return item ? `The most frequently recorded item for ${period.label} was ${item.item}, appearing ${item.count} times.` : `There are no named purchased items recorded for ${period.label}.`;
   }
   if (/\b(refund|refunded)\b/i.test(question)) return `Recorded refunds for ${period.label} totaled ${formatCurrency(facts.refunds)} and are subtracted from spending.`;
-  if (/\b(transfer|transferred)\b/i.test(question)) return `You recorded ${formatCurrency(facts.transfers)} in internal transfers for ${period.label}. Transfers are excluded from income and expenses.`;
   if (/\b(spent|spending|expense|cost|paid)\b/i.test(question)) return `Your recorded spending for ${period.label}, after refunds, was ${formatCurrency(facts.expenses)}.`;
   return null;
 }

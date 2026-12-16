@@ -50,7 +50,7 @@ export default async function AnalyticsPage() {
       <MetricCard label="INCOME THIS MONTH" value={formatCurrency(current.income)} change={incomeChange.percent} positiveWhenIncrease />
       <MetricCard label="EXPENSES THIS MONTH" value={formatCurrency(current.expenses)} change={expenseChange.percent} positiveWhenIncrease={false} />
       <MetricCard label="SAVINGS RATE" value={current.savings_rate_percent + "%"} subtext={`${formatCurrency(current.savings_contributions)} contributed`} />
-      <MetricCard label="NET CASH FLOW" value={formatCurrency(current.net_cash_flow)} subtext="After expenses and savings; transfers excluded" />
+      <MetricCard label="NET CASH FLOW" value={formatCurrency(current.net_cash_flow)} subtext="Recorded income minus expenses and savings" />
     </div>
 
     <div className="analytics-grid">
