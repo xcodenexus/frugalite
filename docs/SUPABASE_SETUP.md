@@ -1,5 +1,7 @@
 # Supabase setup
 
+For the machine-local Docker stack, follow [SUPABASE_LOCAL.md](SUPABASE_LOCAL.md). The steps below describe connecting to a hosted Supabase project.
+
 ## Create the project
 
 1. Create a Supabase project and keep its database password in your password manager.

@@ -42,19 +42,17 @@ export function CategoryDonut({ summary }: { summary: PeriodSummary | null }) {
   const allCategories = raw.map((item) => ({ ...item, minor: toMinorUnits(item.amount) ?? 0n })).filter((item) => item.minor > 0n);
   const categories = allCategories.slice(0, 6);
   const otherTotal = allCategories.slice(6).reduce((sum, item) => sum + item.minor, 0n);
-  if (otherTotal > 0n) categories.push({ categoryId: null, categoryName: "Other categories", amount: fromMinorUnits(otherTotal), minor: otherTotal });
+  if (otherTotal > 0n) categories.push({ category_id: null, category_name: "Other categories", amount: fromMinorUnits(otherTotal), minor: otherTotal });
   const total = allCategories.reduce((sum, item) => sum + item.minor, 0n);
-  let cursor = 0;
   const parts = categories.map((item, index) => {
     const percent = ratioPercent(item.minor, total);
-    const start = cursor;
-    cursor += percent;
-    return `${palette[index % palette.length]} ${start}% ${cursor}%`;
+    const start = categories.slice(0, index).reduce((sum, previous) => sum + ratioPercent(previous.minor, total), 0);
+    return `${palette[index % palette.length]} ${start}% ${start + percent}%`;
   });
   const background = parts.length ? `conic-gradient(${parts.join(",")})` : "#f0e7e0";
   return <div className="category-visual">
     <div className="donut" style={{ background }} role="img" aria-label="Expense split by category"><span /></div>
-    <div className="category-legend">{categories.map((item, index) => <Link className="category-legend-row" key={item.categoryId ?? item.categoryName} href={item.categoryId ? `/transactions?category=${encodeURIComponent(item.categoryId)}` : "/transactions"}><span className="legend-dot" style={{ backgroundColor: palette[index % palette.length] }} /><span className="legend-name">{item.categoryName}</span><strong>{formatCurrency(item.amount)}</strong><small>{ratioPercent(item.minor, total).toFixed(0)}%</small></Link>)}{!categories.length && <p className="muted">Category details appear after expenses are recorded.</p>}</div>
+    <div className="category-legend">{categories.map((item, index) => <Link className="category-legend-row" key={item.category_id ?? item.category_name} href={item.category_id ? `/transactions?category=${encodeURIComponent(item.category_id)}` : "/transactions"}><span className="legend-dot" style={{ backgroundColor: palette[index % palette.length] }} /><span className="legend-name">{item.category_name}</span><strong>{formatCurrency(item.amount)}</strong><small>{ratioPercent(item.minor, total).toFixed(0)}%</small></Link>)}{!categories.length && <p className="muted">Category details appear after expenses are recorded.</p>}</div>
   </div>;
 }
 

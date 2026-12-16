@@ -40,7 +40,7 @@ export default async function AnalyticsPage() {
   const categoryChanges = current.expenses_by_category.map((item) => {
     const now = toMinorUnits(item.amount) ?? 0n;
     const before = previousCategories.get(item.category_id ?? item.category_name) ?? 0n;
-    return { ...item, delta: now - before };
+      return { ...item, delta: now - before };
   }).filter((item) => item.delta !== 0n).sort((a, b) => a.delta > b.delta ? -1 : a.delta < b.delta ? 1 : 0);
   const frequentItems = current.most_frequent_items;
 
@@ -64,7 +64,7 @@ export default async function AnalyticsPage() {
     </div>
 
     <div className="analytics-grid">
-      <section className="panel analytics-panel"><div className="panel-heading"><div><p className="eyebrow">CATEGORY MOVEMENT</p><h2>Changes from last month</h2></div><Link className="text-link" href="/transactions">View ledger <ArrowRight size={13} /></Link></div>{categoryChanges.length ? <div className="plain-list">{categoryChanges.slice(0, 6).map((item) => <Link className="plain-list-row list-row-link" href={item.category_id ? `/transactions?category=${encodeURIComponent(item.category_id)}` : "/transactions"} key={item.categoryId ?? item.categoryName}><span>{item.categoryName}</span><strong className={item.delta > 0n ? "negative-value" : "positive-value"}>{item.delta > 0n ? <TrendingUp size={13} /> : <TrendingDown size={13} />}{item.delta > 0n ? "+" : "−"}{formatCurrency(fromMinorUnits(item.delta > 0n ? item.delta : -item.delta))}</strong></Link>)}</div> : <EmptyLine message="Category changes appear after there are two periods of activity." />}</section>
+      <section className="panel analytics-panel"><div className="panel-heading"><div><p className="eyebrow">CATEGORY MOVEMENT</p><h2>Changes from last month</h2></div><Link className="text-link" href="/transactions">View ledger <ArrowRight size={13} /></Link></div>{categoryChanges.length ? <div className="plain-list">{categoryChanges.slice(0, 6).map((item) => <Link className="plain-list-row list-row-link" href={item.category_id ? `/transactions?category=${encodeURIComponent(item.category_id)}` : "/transactions"} key={item.category_id ?? item.category_name}><span>{item.category_name}</span><strong className={item.delta > 0n ? "negative-value" : "positive-value"}>{item.delta > 0n ? <TrendingUp size={13} /> : <TrendingDown size={13} />}{item.delta > 0n ? "+" : "−"}{formatCurrency(fromMinorUnits(item.delta > 0n ? item.delta : -item.delta))}</strong></Link>)}</div> : <EmptyLine message="Category changes appear after there are two periods of activity." />}</section>
       <section className="panel analytics-panel"><div className="panel-heading"><div><p className="eyebrow">PURCHASE PATTERNS</p><h2>Frequently recorded items</h2></div></div>{frequentItems.length ? <div className="plain-list">{frequentItems.map((item) => <Link className="plain-list-row list-row-link" href={`/transactions?item=${encodeURIComponent(item.item)}`} key={item.item}><span>{item.item}</span><strong>{item.count} {item.count === 1 ? "purchase" : "purchases"}</strong></Link>)}</div> : <EmptyLine message="Add item names to transactions to see purchase frequency." />}{current.highest_expense && <Link className="largest-expense" href={`/transactions?q=${encodeURIComponent(current.highest_expense.description)}`}><span><small>Largest individual expense</small><strong>{current.highest_expense.description}</strong></span><b>{formatCurrency(current.highest_expense.amount)} <ArrowRight size={13} /></b></Link>}</section>
     </div>
 

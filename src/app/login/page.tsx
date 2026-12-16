@@ -17,7 +17,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   return <main className="auth-page"><section className="auth-card">
     <Link href="/" className="auth-brand"><span className="brand-icon"><Sparkles size={16} /></span><span>Frugalite</span></Link>
     <p className="eyebrow">WELCOME BACK</p><h1>Sign in</h1><p className="auth-copy">Pick up where you left off with your money.</p>
-    {setupRequired && <p className="form-message form-error">Connect Supabase to enable account access. See the local setup guide.</p>}
+    {setupRequired && <p className="form-message form-error">Connect Supabase to enable account access. See docs/SUPABASE_LOCAL.md in the workspace.</p>}
     {params["check-email"] && <p className="form-message form-success">Check your inbox to confirm your email, then sign in.</p>}
     {messages[errorKey] && <p className="form-message form-error">{messages[errorKey]}</p>}
     <form action={signIn} className="auth-form">

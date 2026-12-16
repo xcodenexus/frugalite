@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getLagosToday, getMonthPeriod, getWeekPeriod } from "@/lib/finance/date-period";
+import { getLagosToday, getWeekPeriod } from "@/lib/finance/date-period";
 import { parsePeriodSummary } from "@/lib/finance/period-summary";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 

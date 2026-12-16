@@ -2,7 +2,7 @@
 
 import { ArrowDownLeft, ArrowLeftRight, ArrowRight, ArrowUpRight, Check, Pencil, Plus, Trash2, X } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { FormEvent, useEffect, useMemo, useState, useTransition } from "react";
+import { FormEvent, useMemo, useState, useTransition } from "react";
 import { createAccount, createTransaction, deleteTransaction, MutationResult, updateTransaction } from "@/app/(app)/transactions/actions";
 import { formatCurrency } from "@/lib/finance/money";
 
@@ -58,8 +58,6 @@ export function TransactionManager({
   const [accountName, setAccountName] = useState("");
   const [accountKind, setAccountKind] = useState("bank");
 
-  useEffect(() => { setIdempotencyKey(crypto.randomUUID()); }, []);
-
   const visibleCategories = useMemo(() => categories.filter((category) => {
     if (form.kind === "transfer" || form.kind === "savings_contribution") return false;
     if (form.kind === "income") return category.kind === "income" || category.kind === "both";
@@ -93,7 +91,9 @@ export function TransactionManager({
     event.preventDefault();
     const formData = new FormData(event.currentTarget);
     formData.set("transaction_id", editingId ?? "");
-    formData.set("idempotency_key", idempotencyKey || crypto.randomUUID());
+    const submissionKey = idempotencyKey || crypto.randomUUID();
+    setIdempotencyKey(submissionKey);
+    formData.set("idempotency_key", submissionKey);
     startTransition(async () => {
       const result = editingId ? await updateTransaction(formData) : await createTransaction(formData);
       setMessage(result);
@@ -173,7 +173,7 @@ export function TransactionManager({
           <label>Notes<input name="notes" maxLength={1000} value={field(form.notes)} onChange={(event) => setValue("notes", event.target.value)} placeholder="Optional context" /></label>
         </div>
         {message && <p className={`form-message ${message.ok ? "form-success" : "form-error"}`} role="status">{message.message}</p>}
-        <div className="form-actions"><span className="form-hint">Totals update after the record is saved.</span><button className="button button-primary" type="submit" disabled={isPending || !idempotencyKey}>{isPending ? "Saving…" : editingId ? <><Check size={15} /> Save changes</> : <><Plus size={15} /> Save transaction</>}</button></div>
+        <div className="form-actions"><span className="form-hint">Totals update after the record is saved.</span><button className="button button-primary" type="submit" disabled={isPending}>{isPending ? "Saving…" : editingId ? <><Check size={15} /> Save changes</> : <><Plus size={15} /> Save transaction</>}</button></div>
       </form>
     </section>
 
