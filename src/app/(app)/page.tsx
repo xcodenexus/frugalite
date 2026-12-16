@@ -5,12 +5,24 @@ import { getLagosToday, getMonthPeriod } from "@/lib/finance/date-period";
 import { formatCurrency } from "@/lib/finance/money";
 import { parsePeriodSummary } from "@/lib/finance/period-summary";
 import { amountChange, SpendingTrendChart } from "@/components/insights/summary-charts";
+import { DashboardAssistantWidget } from "@/components/assistant/dashboard-assistant-widget";
 
 export default async function DashboardPage() {
   const supabase = await createSupabaseServerClient();
   if (!supabase) return <DashboardUnavailable />;
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return <DashboardUnavailable />;
+  const aiConfigured = Boolean(process.env.ANTHROPIC_API_KEY?.trim());
+  let conversationId = "";
+  let chatMessages: { id: string; role: "user" | "assistant"; content: string; metadata: unknown }[] = [];
+  if (aiConfigured) {
+    const { data: conversation } = await supabase.from("chat_conversations").select("id").eq("user_id", user.id).order("updated_at", { ascending: false }).limit(1).maybeSingle();
+    if (conversation) {
+      conversationId = conversation.id;
+      const { data: rows } = await supabase.from("chat_messages").select("id,role,content,metadata").eq("user_id", user.id).eq("conversation_id", conversation.id).order("created_at", { ascending: false }).limit(12);
+      chatMessages = (rows ?? []).reverse().map((row) => ({ id: row.id, role: row.role as "user" | "assistant", content: row.content, metadata: row.metadata as unknown }));
+    }
+  }
   const today = getLagosToday();
   const currentPeriod = getMonthPeriod(today, 0);
   const previousPeriod = getMonthPeriod(today, -1);
@@ -27,7 +39,8 @@ export default async function DashboardPage() {
   const expensesChange = current && previous ? amountChange(current.expenses, previous.expenses) : null;
   const hasActivity = Boolean(current?.transaction_count);
 
-  return <div className="page-stack">
+  return <>
+  <div className="page-stack">
     <div className="page-heading dashboard-heading">
       <div><p className="eyebrow">YOUR MONEY, IN ONE PLACE</p><h1>Welcome back</h1><p className="muted">Here’s your recorded activity for {currentPeriod.label}.</p></div>
       <div className="heading-actions"><Link className="button button-primary" href="/transactions"><Plus size={17} /> Add transaction</Link></div>
@@ -61,7 +74,9 @@ export default async function DashboardPage() {
       <section className="panel insight-card"><div className="panel-heading"><div><p className="eyebrow">MONTHLY COMPARISON</p><h2>Spending vs {previousPeriod.label}</h2></div></div><div className="change-summary">{expensesChange?.percent === null || !expensesChange ? <span>Not enough recorded history to compare.</span> : <><strong className={expensesChange.amount > 0n ? "negative-value" : "positive-value"}>{expensesChange.amount > 0n ? "↑" : expensesChange.amount < 0n ? "↓" : "→"} {Math.abs(expensesChange.percent).toFixed(0)}%</strong><span>{expensesChange.amount > 0n ? "more" : expensesChange.amount < 0n ? "less" : "the same"} spending by recorded value</span></>}</div><div className="comparison-values"><span><small>{previousPeriod.label}</small><strong>{previous ? formatCurrency(previous.expenses) : "—"}</strong></span><span><small>{currentPeriod.label}</small><strong>{current ? formatCurrency(current.expenses) : "—"}</strong></span></div></section>
       <section className="panel insight-card"><div className="panel-heading"><div><p className="eyebrow">INCOME SOURCE</p><h2>Highest this month</h2></div></div>{current?.income_by_source[0] ? <div className="source-highlight"><span className="source-icon"><ArrowDownLeft size={16} /></span><div><strong>{current.income_by_source[0].source}</strong><small>Recorded income</small></div><b>{formatCurrency(current.income_by_source[0].amount)}</b></div> : <div className="compact-empty">No income recorded in {currentPeriod.label}.</div>}<Link className="text-link insight-link" href="/analytics">Explore analytics <ArrowRight size={13} /></Link></section>
     </div>
-  </div>;
+  </div>
+  <DashboardAssistantWidget key={`${aiConfigured}:${conversationId}:${chatMessages.at(-1)?.id ?? "empty"}`} aiConfigured={aiConfigured} conversationId={conversationId} initialMessages={chatMessages} />
+  </>;
 }
 
 function DashboardUnavailable() {

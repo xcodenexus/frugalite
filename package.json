@@ -9,6 +9,7 @@
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "test:finance": "node --experimental-strip-types --test src/lib/finance/calculations.test.ts src/lib/finance/date-period.test.ts",
+    "test:assistant": "node --experimental-strip-types --test src/lib/ai/offline-preview.test.ts",
     "lint": "eslint ."
   },
   "dependencies": {

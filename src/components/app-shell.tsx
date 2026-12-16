@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { BarChart3, Home, LayoutDashboard, Menu, MessageCircle, ReceiptText, Settings2, Sparkles, WalletCards, X } from "lucide-react";
 import { useState } from "react";
 import { signOut } from "@/app/logout/actions";
+import { BrandMark } from "@/components/brand-mark";
 
 const navigation = [
   { href: "/", label: "Dashboard", icon: LayoutDashboard },
@@ -23,7 +24,7 @@ export function AppShell({ children, displayName = "Your account" }: { children:
   return (
     <div className="app-frame">
       <aside className={`sidebar ${menuOpen ? "sidebar-open" : ""}`} aria-label="Main navigation">
-        <Link href="/" className="brand" onClick={() => setMenuOpen(false)}><span className="brand-icon"><Sparkles size={16} /></span><span>Frugalite</span></Link>
+        <Link href="/" className="brand" onClick={() => setMenuOpen(false)}><span className="brand-icon"><BrandMark size={34} /></span><span>Frugalite</span></Link>
         <div className="nav-caption">WORKSPACE</div>
         <nav className="side-nav">
           {navigation.map(({ href, label, icon: Icon }) => <Link key={href} href={href} aria-current={isActive(href) ? "page" : undefined} className={`nav-link ${isActive(href) ? "nav-link-active" : ""}`} onClick={() => setMenuOpen(false)}><Icon size={17} strokeWidth={1.8} /><span>{label}</span></Link>)}

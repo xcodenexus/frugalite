@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Sparkles } from "lucide-react";
 import { signUp } from "./actions";
+import { BrandMark } from "@/components/brand-mark";
 
 export const metadata: Metadata = { title: "Create account" };
 
@@ -9,7 +9,7 @@ export default async function SignupPage({ searchParams }: { searchParams: Promi
   const params = await searchParams;
   const hasError = typeof params.error === "string";
   return <main className="auth-page"><section className="auth-card">
-    <Link href="/" className="auth-brand"><span className="brand-icon"><Sparkles size={16} /></span><span>Frugalite</span></Link>
+    <Link href="/" className="auth-brand"><span className="brand-icon"><BrandMark size={34} /></span><span>Frugalite</span></Link>
     <p className="eyebrow">A FRESH START</p><h1>Create your account</h1><p className="auth-copy">Your financial records stay private to your account.</p>
     {params.setup === "required" && <p className="form-message form-error">Connect Supabase to enable account creation. See docs/SUPABASE_LOCAL.md in the workspace.</p>}
     {hasError && params.setup !== "required" && <p className="form-message form-error">We couldn’t create your account. Check the fields and try again.</p>}

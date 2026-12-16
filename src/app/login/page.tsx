@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Sparkles } from "lucide-react";
 import { signIn } from "./actions";
+import { BrandMark } from "@/components/brand-mark";
 
 export const metadata: Metadata = { title: "Sign in" };
 
@@ -15,7 +15,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   const errorKey = typeof params.error === "string" ? params.error : "";
   const setupRequired = params.setup === "required";
   return <main className="auth-page"><section className="auth-card">
-    <Link href="/" className="auth-brand"><span className="brand-icon"><Sparkles size={16} /></span><span>Frugalite</span></Link>
+    <Link href="/" className="auth-brand"><span className="brand-icon"><BrandMark size={34} /></span><span>Frugalite</span></Link>
     <p className="eyebrow">WELCOME BACK</p><h1>Sign in</h1><p className="auth-copy">Pick up where you left off with your money.</p>
     {setupRequired && <p className="form-message form-error">Connect Supabase to enable account access. See docs/SUPABASE_LOCAL.md in the workspace.</p>}
     {params["check-email"] && <p className="form-message form-success">Check your inbox to confirm your email, then sign in.</p>}
