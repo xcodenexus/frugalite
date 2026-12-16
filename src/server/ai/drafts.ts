@@ -1,8 +1,8 @@
 import { randomUUID } from "node:crypto";
 import type { TransactionExtraction } from "@/server/ai/types";
-import { formatCurrency, normalizeAmount } from "@/lib/finance/money";
+import { normalizeAmount } from "@/lib/finance/money";
 import { resolveTransactionDate } from "@/lib/finance/date-period";
-import { needsSaleClarification } from "@/lib/ai/sale-clarification";
+import { getSaleClarification } from "@/lib/ai/sale-clarification";
 import type { AssistantCategory, DraftMetadata, TransactionDraft } from "@/lib/ai/draft-schema";
 
 function validDate(value: string): boolean {
@@ -17,17 +17,10 @@ export function prepareTransactionDrafts(
   today: string,
   sourceMessage: string,
 ): { clarification: string | null; metadata: DraftMetadata | null } {
+  const saleClarification = getSaleClarification(sourceMessage, extraction.transactions);
+  if (saleClarification) return { clarification: saleClarification, metadata: null };
   if (!extraction.transactions.length) return { clarification: null, metadata: null };
   if (extraction.clarification_required) return { clarification: extraction.reply, metadata: null };
-  if (needsSaleClarification(sourceMessage, extraction.transactions)) {
-    const sale = extraction.transactions.find((transaction) => transaction.kind === "income");
-    const amount = sale?.amount ? normalizeAmount(sale.amount) : null;
-    const proceeds = amount ? `I have ${formatCurrency(amount)} as the sale amount. ` : "";
-    return {
-      clarification: `${proceeds}Was this a personal sale or a business sale? For a business sale, what profit did you make, or what did the item cost you? I won’t prepare a draft until that’s clear.`,
-      metadata: null,
-    };
-  }
   const drafts: TransactionDraft[] = [];
   for (const transaction of extraction.transactions) {
     const amount = transaction.amount ? normalizeAmount(transaction.amount) : null;
