@@ -44,3 +44,78 @@
 .dashboard-chat-pending{display:flex;align-items:center;gap:7px;margin:0;padding-left:29px;color:#8d8077;font-size:10px}.dashboard-chat-notice{margin:0;padding:8px 13px 0;color:#897970;font-size:9px}.dashboard-chat-composer{display:flex;align-items:flex-end;gap:8px;margin:0 12px;padding:7px 7px 7px 11px;border:1px solid #ded4cb;border-radius:12px;background:white;transition:border-color 150ms ease-out,box-shadow 150ms ease-out}.dashboard-chat-composer:focus-within{border-color:#78998a;box-shadow:0 0 0 3px rgba(49,91,76,.08)}.dashboard-chat-composer textarea{min-width:0;max-height:100px;min-height:34px;flex:1;resize:none;border:0;outline:0;background:transparent;padding:7px 0;color:var(--ink);font:inherit;font-size:10px;line-height:1.45}.dashboard-chat-composer textarea::placeholder{color:#aa9d93}.dashboard-chat-send{width:32px;height:32px;display:grid;place-items:center;flex:none;border:0;border-radius:9px;background:#183c35;color:#fff;cursor:pointer;transition:transform 150ms ease-out,background 150ms ease-out}.dashboard-chat-send:hover:not(:disabled){background:#245248}.dashboard-chat-send:active:not(:disabled){transform:scale(.97)}.dashboard-chat-send:disabled{background:#c9c9bf;color:#fff;cursor:not-allowed}.dashboard-chat-note{margin:7px 14px 12px;text-align:center;color:#9b8f85;font-size:8px;line-height:1.4}
 @media(max-width:640px){.dashboard-assistant{right:14px;bottom:calc(78px + env(safe-area-inset-bottom));gap:9px}.dashboard-chat-panel{width:calc(100vw - 24px);height:min(500px,calc(100dvh - 150px));border-radius:16px}.dashboard-chat-launcher{min-height:49px;padding:7px 14px 7px 7px;font-size:11px}.dashboard-chat-launcher-open{padding:0 14px;min-height:40px}}
 @media(prefers-reduced-motion:reduce){.dashboard-chat-launcher,.dashboard-chat-close,.dashboard-chat-suggestions button,.dashboard-chat-composer,.dashboard-chat-send{transition:none}}
+/* Warm, consistent Frugalite treatment for the dashboard assistant. */
+.dashboard-chat-launcher {
+  border-color: rgba(165, 59, 11, 0.18);
+  background: var(--brand);
+  box-shadow: 0 12px 32px rgba(133, 48, 11, 0.2);
+}
+.dashboard-chat-launcher:hover {
+  box-shadow: 0 16px 36px rgba(133, 48, 11, 0.25);
+}
+.dashboard-launcher-mark {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.13);
+}
+.dashboard-chat-header {
+  background: linear-gradient(110deg, #fff5ed, #fffdfa 72%);
+}
+.dashboard-chat-welcome-icon,
+.dashboard-chat-avatar {
+  border-color: #f0ddcd;
+  background: var(--brand-light);
+  color: var(--brand);
+}
+.dashboard-chat-suggestions button:hover {
+  border-color: #edc4a8;
+  background: #fff8f2;
+}
+.dashboard-chat-user .dashboard-chat-bubble {
+  border-color: #f0d8c7;
+  background: #fff2e8;
+}
+.dashboard-chat-draft-link {
+  color: var(--brand-dark);
+}
+.dashboard-chat-composer:focus-within {
+  border-color: #bd7654;
+  box-shadow: 0 0 0 3px rgba(165, 59, 11, 0.1);
+}
+.dashboard-chat-send {
+  background: var(--brand);
+}
+.dashboard-chat-send:hover:not(:disabled) {
+  background: var(--brand-dark);
+}
+.chat-user .message-body {
+  border-color: #f0d8c7;
+  background: #fff2e8;
+}
+.assistant-message-icon {
+  background: var(--brand-light);
+  color: var(--brand);
+}
+.send-button {
+  background: var(--brand);
+}
+.send-button:hover:not(:disabled) {
+  background: var(--brand-dark);
+}
+.bottom-nav-ask svg {
+  border-radius: 9px;
+  background: var(--brand-light);
+  color: var(--brand);
+}
+.bottom-nav-ask.bottom-nav-active svg {
+  background: var(--brand);
+  color: #fff;
+  box-shadow: 0 5px 14px rgba(165, 59, 11, 0.2);
+}
+@media (max-width: 640px) {
+  /* The center Ask tab opens the full chat, matching the supplied mobile design. */
+  .dashboard-assistant {
+    display: none;
+  }
+}

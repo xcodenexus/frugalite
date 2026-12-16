@@ -43,7 +43,7 @@ export function AppShell({ children, displayName = "Your account" }: { children:
             { href: "/assistant", label: "Ask", icon: Sparkles },
             { href: "/analytics", label: "Insights", icon: BarChart3 },
             { href: "/budgets", label: "Budgets", icon: WalletCards },
-          ].map(({ href, label, icon: Icon }) => <Link key={href} href={href} aria-current={isActive(href) ? "page" : undefined} className={`bottom-nav-item ${isActive(href) ? "bottom-nav-active" : ""}`}><Icon size={17} strokeWidth={1.9} /><span>{label}</span></Link>)}
+          ].map(({ href, label, icon: Icon }) => <Link key={href} href={href} aria-current={isActive(href) ? "page" : undefined} className={`bottom-nav-item ${href === "/assistant" ? "bottom-nav-ask" : ""} ${isActive(href) ? "bottom-nav-active" : ""}`}><Icon size={17} strokeWidth={1.9} /><span>{label}</span></Link>)}
         </nav>
       </div>
     </div>

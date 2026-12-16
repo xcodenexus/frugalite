@@ -5,19 +5,34 @@ import { ArrowUp, Check, LoaderCircle, Sparkles } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { confirmAssistantDrafts, sendAssistantMessage, AssistantActionResult } from "@/app/(app)/assistant/actions";
 import { draftMetadataSchema, type DraftMetadata } from "@/lib/ai/draft-schema";
+import { getOfflineAssistantReply, offlineAssistantGreeting } from "@/lib/ai/offline-preview";
 import { formatCurrency } from "@/lib/finance/money";
 
 type ChatMessage = { id: string; role: "user" | "assistant"; content: string; metadata: unknown };
 
-export function AssistantChat({ conversationId, messages }: { conversationId: string; messages: ChatMessage[] }) {
+export function AssistantChat({ conversationId, messages, aiConfigured }: { conversationId: string; messages: ChatMessage[]; aiConfigured: boolean }) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [message, setMessage] = useState("");
   const [result, setResult] = useState<AssistantActionResult | null>(null);
   const [confirmingId, setConfirmingId] = useState<string | null>(null);
+  const [localMessages, setLocalMessages] = useState<ChatMessage[]>(() => messages.length ? messages : aiConfigured ? [] : [{ id: "preview-greeting", role: "assistant", content: offlineAssistantGreeting, metadata: { type: "text" } }]);
+  const visibleMessages = aiConfigured ? messages : localMessages;
 
   function handleSend(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (!aiConfigured) {
+      const content = message.trim();
+      if (!content) return;
+      setLocalMessages((current) => [
+        ...current,
+        { id: crypto.randomUUID(), role: "user", content, metadata: { type: "text" } },
+        { id: crypto.randomUUID(), role: "assistant", content: getOfflineAssistantReply(content), metadata: { type: "text" } },
+      ]);
+      setMessage("");
+      setResult(null);
+      return;
+    }
     const formData = new FormData(event.currentTarget);
     startTransition(async () => {
       const response = await sendAssistantMessage(formData);
@@ -40,11 +55,11 @@ export function AssistantChat({ conversationId, messages }: { conversationId: st
   }
 
   return <div className="page-stack assistant-page">
-    <div className="page-heading"><div><p className="eyebrow">FRUGALITE</p><h1>AI Assistant</h1><p className="muted">Log an activity or ask a question about verified records.</p></div><span className="private-chip"><Sparkles size={13} /> Private chat</span></div>
+    <div className="page-heading"><div><p className="eyebrow">FRUGALITE</p><h1>AI Assistant</h1><p className="muted">Log an activity or ask a question about verified records.</p></div><span className="private-chip"><Sparkles size={13} /> {aiConfigured ? "Private chat" : "Local preview"}</span></div>
     <section className="panel chat-panel" aria-label="Frugalite assistant conversation">
       <div className="chat-history" aria-live="polite">
-        {messages.length === 0 && <div className="chat-welcome"><span className="empty-icon"><Sparkles size={19} /></span><strong>What would you like to keep track of?</strong><span>Try “I spent ₦3,500 on food today” or ask about your spending.</span><div className="prompt-examples"><span>“I received ₦85,000 from a client.”</span><span>“How much did I spend this month?”</span></div></div>}
-        {messages.map((item) => {
+        {visibleMessages.length === 0 && <div className="chat-welcome"><span className="empty-icon"><Sparkles size={19} /></span><strong>What would you like to keep track of?</strong><span>Try “I spent ₦3,500 on food today” or ask about your spending.</span><div className="prompt-examples"><span>“I received ₦85,000 from a client.”</span><span>“How much did I spend this month?”</span></div></div>}
+        {visibleMessages.map((item) => {
           const metadata = draftMetadataSchema.safeParse(item.metadata);
           return <article key={item.id} className={`chat-message ${item.role === "user" ? "chat-user" : "chat-assistant"}`}>
             {item.role === "assistant" && <span className="assistant-message-icon"><Sparkles size={13} /></span>}
@@ -62,7 +77,7 @@ export function AssistantChat({ conversationId, messages }: { conversationId: st
         <textarea id="assistant-message" name="content" required maxLength={2000} rows={2} value={message} onChange={(event) => setMessage(event.target.value)} placeholder="Message Frugalite…" />
         <button className="send-button" type="submit" disabled={isPending || !message.trim()} aria-label="Send message"><ArrowUp size={18} /></button>
       </form>
-      <p className="chat-footnote">Check transaction details before confirming. AI responses can make mistakes.</p>
+      <p className="chat-footnote">{aiConfigured ? "Check transaction details before confirming. AI responses can make mistakes." : "Preview only. Messages stay on this page and are not saved."}</p>
     </section>
   </div>;
 }

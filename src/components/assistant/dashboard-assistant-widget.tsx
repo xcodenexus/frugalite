@@ -133,7 +133,7 @@ export function DashboardAssistantWidget({
         aria-controls="dashboard-chat-panel"
         onClick={() => setOpen((current) => !current)}
       >
-        {open ? <X size={19} /> : <span className="dashboard-launcher-mark"><BrandMark size={34} /></span>}
+        {open ? <X size={19} /> : <span className="dashboard-launcher-mark"><BrandMark size={34} variant="inverse" /></span>}
         <span>{open ? "Close chat" : "Ask Frugalite"}</span>
         {!aiConfigured && !open && <span className="dashboard-preview-dot" aria-label="Preview mode" />}
       </button>
