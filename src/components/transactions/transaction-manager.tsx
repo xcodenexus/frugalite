@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowDownLeft, ArrowRight, ArrowUpRight, Check, Pencil, Plus, Trash2, X } from "lucide-react";
+import { ArrowDownLeft, ArrowRight, ArrowUpRight, Check, ChevronDown, Pencil, Plus, Search, SlidersHorizontal, Trash2, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { FormEvent, useMemo, useState, useTransition } from "react";
 import { createTransaction, deleteTransaction, MutationResult, updateTransaction } from "@/app/(app)/transactions/actions";
@@ -52,6 +52,8 @@ export function TransactionManager({
   const [form, setForm] = useState<FormState>({ ...initialForm, transaction_date: today });
   const [message, setMessage] = useState<MutationResult | null>(null);
   const [idempotencyKey, setIdempotencyKey] = useState("");
+  const hasAdvancedFilters = Boolean(filters.category || filters.from || filters.to || filters.item || filters.source);
+  const [showAdvanced, setShowAdvanced] = useState(hasAdvancedFilters);
 
   const visibleCategories = useMemo(() => categories.filter((category) => {
     if (form.kind === "savings_contribution") return false;
@@ -132,20 +134,25 @@ export function TransactionManager({
     <section className="panel ledger-panel">
       <div className="panel-heading ledger-heading"><div><p className="eyebrow">ACTIVITY</p><h2>Transaction history</h2></div><span className="count-chip">{total} total</span></div>
       <form method="get" action="/transactions" className="filter-form">
-        <label className="search-field"><span aria-hidden="true">⌕</span><input type="search" name="q" maxLength={80} defaultValue={filters.q} placeholder="Search descriptions" aria-label="Search transactions" /></label>
-        <select name="kind" aria-label="Filter by type" defaultValue={filters.kind}><option value="">All types</option><option value="income">Income</option><option value="expense">Expenses</option><option value="refund">Refunds</option><option value="savings_contribution">Savings</option></select>
-        <select name="category" aria-label="Filter by category" defaultValue={filters.category}><option value="">All categories</option>{categories.map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}</select>
-        <input className="text-filter" type="search" name="item" maxLength={80} defaultValue={filters.item} placeholder="Item" aria-label="Filter by item" />
-        <input className="text-filter" type="search" name="source" maxLength={80} defaultValue={filters.source} placeholder="Income source" aria-label="Filter by income source" />
-        <label className="date-filter"><span>From</span><input type="date" name="from" defaultValue={filters.from} aria-label="Start date" /></label>
-        <label className="date-filter"><span>To</span><input type="date" name="to" defaultValue={filters.to} aria-label="End date" /></label>
-        <button className="button button-outline filter-submit" type="submit">Filter</button>
+        <div className="filter-primary-row">
+          <label className="search-field"><Search size={14} /><input type="search" name="q" maxLength={80} defaultValue={filters.q} placeholder="Search transactions…" aria-label="Search transactions" /></label>
+          <select name="kind" aria-label="Filter by type" defaultValue={filters.kind}><option value="">All types</option><option value="income">Income</option><option value="expense">Expenses</option><option value="refund">Refunds</option><option value="savings_contribution">Savings</option></select>
+          <button className="button button-outline filter-submit" type="submit"><Search size={13} /> Filter</button>
+          <button className="filter-toggle" type="button" onClick={() => setShowAdvanced((prev) => !prev)} aria-expanded={showAdvanced}><SlidersHorizontal size={13} /> More {hasAdvancedFilters && <span className="filter-active-dot" />}<ChevronDown size={12} className={showAdvanced ? "chevron-up" : ""} /></button>
+        </div>
+        {showAdvanced && <div className="filter-advanced-row">
+          <select name="category" aria-label="Filter by category" defaultValue={filters.category}><option value="">All categories</option>{categories.map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}</select>
+          <input type="search" name="item" maxLength={80} defaultValue={filters.item} placeholder="Item name" aria-label="Filter by item" />
+          <input type="search" name="source" maxLength={80} defaultValue={filters.source} placeholder="Income source" aria-label="Filter by income source" />
+          <label className="date-filter"><span>From</span><input type="date" name="from" defaultValue={filters.from} aria-label="Start date" /></label>
+          <label className="date-filter"><span>To</span><input type="date" name="to" defaultValue={filters.to} aria-label="End date" /></label>
+        </div>}
       </form>
 
       {loadError ? <div className="ledger-empty"><strong>We couldn’t load your transactions</strong><span>Refresh the page to try again.</span></div> : transactions.length === 0 ? <div className="ledger-empty"><span className="empty-icon"><ArrowDownLeft size={18} /></span><strong>{total === 0 ? "No transactions found" : "No transactions on this page"}</strong><span>{filters.q || filters.kind || filters.category || filters.from || filters.to || filters.item || filters.source ? "Try changing or clearing your filters." : "Your saved entries will appear here."}</span></div> : <div className="transaction-list">
         {transactions.map((transaction) => <article className="transaction-row" key={transaction.id}>
           <span className={`transaction-kind-icon kind-${transaction.kind}`}>{transaction.kind === "income" ? <ArrowDownLeft size={16} /> : <ArrowUpRight size={16} />}</span>
-          <div className="transaction-details"><strong>{transaction.description}</strong><span>{transaction.category_name} · {dateLabel(transaction.transaction_date)} · {transaction.scope}</span>{transaction.merchant_or_recipient && <small>{transaction.merchant_or_recipient}</small>}</div>
+          <div className="transaction-details"><strong>{transaction.description}</strong><span>{transaction.category_name} · {dateLabel(transaction.transaction_date)}{transaction.scope === "business" ? " · Business" : ""}</span>{transaction.merchant_or_recipient && <small>{transaction.merchant_or_recipient}</small>}</div>
           <strong className={`transaction-amount amount-${transaction.kind}`}>{transaction.kind === "income" || transaction.kind === "refund" ? "+" : "−"}{formatCurrency(transaction.amount)}</strong>
           <div className="row-actions"><button type="button" className="icon-action" aria-label={`Edit ${transaction.description}`} onClick={() => handleEdit(transaction)}><Pencil size={15} /></button><button type="button" className="icon-action icon-delete" aria-label={`Delete ${transaction.description}`} onClick={() => removeTransaction(transaction)}><Trash2 size={15} /></button></div>
         </article>)}
