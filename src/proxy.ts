@@ -20,7 +20,7 @@ export async function proxy(request: NextRequest) {
   });
 
   const { data: { user } } = await supabase.auth.getUser();
-  const isAppRoute = request.nextUrl.pathname === "/" || request.nextUrl.pathname.startsWith("/transactions")
+  const isAppRoute = request.nextUrl.pathname.startsWith("/transactions")
     || request.nextUrl.pathname.startsWith("/assistant") || request.nextUrl.pathname.startsWith("/analytics")
     || request.nextUrl.pathname.startsWith("/budgets") || request.nextUrl.pathname.startsWith("/recaps")
     || request.nextUrl.pathname.startsWith("/settings");

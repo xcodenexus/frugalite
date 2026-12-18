@@ -41,3 +41,12 @@ export function formatPercentage(numerator: bigint, denominator: bigint): string
   const roundedPercent = (numerator * 100n + denominator / 2n) / denominator;
   return `${roundedPercent.toString()}%`;
 }
+
+export function amountChange(current: string, previous: string): { amount: bigint; percent: number | null } {
+  const currentValue = toMinorUnits(current) ?? 0n;
+  const previousValue = toMinorUnits(previous) ?? 0n;
+  if (previousValue <= 0n) return { amount: currentValue - previousValue, percent: null };
+  const signed = currentValue - previousValue;
+  const absolutePercent = Number((signed < 0n ? -signed : signed) * 10000n / previousValue) / 100;
+  return { amount: signed, percent: signed < 0n ? -absolutePercent : absolutePercent };
+}

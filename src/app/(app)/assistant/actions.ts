@@ -92,7 +92,8 @@ export async function sendAssistantMessage(formData: FormData): Promise<Assistan
     if (!ai.ok) {
       responseText = mapProviderError(ai.error);
     } else {
-      const prepared = prepareTransactionDrafts(ai.value, categories, today, parsed.data);
+      const recentUserMessages = messages.filter((item) => item.role === "user").map((item) => item.content);
+      const prepared = prepareTransactionDrafts(ai.value, categories, today, parsed.data, recentUserMessages);
       if (prepared.clarification) {
         responseText = prepared.clarification;
       } else if (prepared.metadata) {

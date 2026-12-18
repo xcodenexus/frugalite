@@ -1,9 +1,9 @@
 "use client";
 
-import { FormEvent, useEffect, useRef, useState, useTransition } from "react";
+import { FormEvent, useEffect, useOptimistic, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowUp, Bot, ChevronDown, LoaderCircle, Sparkles, X } from "lucide-react";
+import { ArrowUp, Bot, ChevronDown, LoaderCircle, MessageSquare, PlusCircle, TrendingDown, Sparkles, X } from "lucide-react";
 import { sendAssistantMessage } from "@/app/(app)/assistant/actions";
 import { draftMetadataSchema } from "@/lib/ai/draft-schema";
 import { getOfflineAssistantReply, offlineAssistantGreeting } from "@/lib/ai/offline-preview";
@@ -11,7 +11,11 @@ import { BrandMark } from "@/components/brand-mark";
 
 type WidgetMessage = { id: string; role: "user" | "assistant"; content: string; metadata?: unknown };
 
-const suggestions = ["How do I add a transaction?", "Can you check my spending?"];
+const quickActions = [
+  { icon: PlusCircle, label: "Log expense", text: "I spent 5000 on groceries today" },
+  { icon: TrendingDown, label: "Top spending", text: "What are my top spending categories this month?" },
+  { icon: MessageSquare, label: "Quick summary", text: "Give me a quick summary of my finances this month" },
+];
 
 export function DashboardAssistantWidget({
   aiConfigured,
@@ -25,9 +29,11 @@ export function DashboardAssistantWidget({
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [message, setMessage] = useState("");
-  const [messages, setMessages] = useState<WidgetMessage[]>(() =>
+  const [previewMessages, setPreviewMessages] = useState<WidgetMessage[]>(() =>
     initialMessages.length ? initialMessages : aiConfigured ? [] : [{ id: "preview-greeting", role: "assistant", content: offlineAssistantGreeting }],
   );
+  const [savedMessages, addOptimisticMessage] = useOptimistic(initialMessages, (current: WidgetMessage[], item: WidgetMessage) => [...current, item]);
+  const messages = aiConfigured ? savedMessages : previewMessages;
   const [notice, setNotice] = useState("");
   const [isPending, startTransition] = useTransition();
   const endOfMessages = useRef<HTMLDivElement>(null);
@@ -42,7 +48,7 @@ export function DashboardAssistantWidget({
     if (!content || isPending) return;
 
     if (!aiConfigured) {
-      setMessages((current) => [
+      setPreviewMessages((current) => [
         ...current,
         { id: crypto.randomUUID(), role: "user", content },
         { id: crypto.randomUUID(), role: "assistant", content: getOfflineAssistantReply(content) },
@@ -55,16 +61,14 @@ export function DashboardAssistantWidget({
     formData.set("content", content);
     formData.set("conversation_id", conversationId);
     const temporaryMessageId = crypto.randomUUID();
-    setMessages((current) => [...current, { id: temporaryMessageId, role: "user", content }]);
     setNotice("");
     startTransition(async () => {
+      addOptimisticMessage({ id: temporaryMessageId, role: "user", content });
       const result = await sendAssistantMessage(formData);
       setNotice(result.message);
       if (result.ok) {
         setMessage("");
         router.refresh();
-      } else {
-        setMessages((current) => current.filter((item) => item.id !== temporaryMessageId));
       }
     });
   }
@@ -85,8 +89,13 @@ export function DashboardAssistantWidget({
                 <span className="dashboard-chat-welcome-icon"><Bot size={20} /></span>
                 <strong>What can I help with?</strong>
                 <span>{aiConfigured ? "Ask about your records or start a transaction draft." : "Try a question. This preview won’t send or save it."}</span>
-                <div className="dashboard-chat-suggestions">
-                  {suggestions.map((suggestion) => <button key={suggestion} type="button" onClick={() => setMessage(suggestion)}>{suggestion}</button>)}
+                <div className="dashboard-chat-quick-actions">
+                  {quickActions.map((action) => (
+                    <button key={action.label} type="button" className="dashboard-chat-quick-action" onClick={() => setMessage(action.text)}>
+                      <action.icon size={14} />
+                      <span>{action.label}</span>
+                    </button>
+                  ))}
                 </div>
               </div>
             )}

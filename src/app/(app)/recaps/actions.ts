@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { getMonthPeriod, getWeekPeriod, getLagosToday } from "@/lib/finance/date-period";
+import { getDayPeriod, getMonthPeriod, getWeekPeriod, getYearPeriod, getLagosToday } from "@/lib/finance/date-period";
 import { parsePeriodSummary } from "@/lib/finance/period-summary";
 import { toMinorUnits } from "@/lib/finance/money";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -10,24 +10,36 @@ import { generateRecapNarrative } from "@/server/ai/service";
 
 export type RecapResult = { ok: boolean; message: string };
 
-function getSelectedPeriod(type: "week" | "month", start: string, today: string) {
+type PeriodType = "day" | "week" | "month" | "year";
+
+function getSelectedPeriod(type: PeriodType, start: string, today: string) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(start) || start.startsWith("0000")) return null;
+  const date = new Date(`${start}T00:00:00.000Z`);
+  if (!Number.isFinite(date.getTime()) || date.toISOString().slice(0, 10) !== start || start > today) return null;
+
+  if (type === "day") {
+    return { start, end: start, label: getDayPeriod(today, 0).start === start ? "Today" : start };
+  }
+  if (type === "year") {
+    if (start.slice(5) !== "01-01") return null;
+    const yearPeriod = getYearPeriod(today, Number(start.slice(0, 4)) - date.getUTCFullYear());
+    return { start, end: yearPeriod.start === start ? yearPeriod.end : `${start.slice(0, 4)}-12-31`, label: start.slice(0, 4) };
+  }
   if (type === "month") {
-    if (!/^\d{4}-\d{2}-01$/.test(start) || start.startsWith("0000")) return null;
-    const date = new Date(`${start}T00:00:00.000Z`);
-    if (!Number.isFinite(date.getTime()) || date.toISOString().slice(0, 10) !== start || start > today) return null;
+    if (!/^\d{4}-\d{2}-01$/.test(start)) return null;
     const offset = (Number(start.slice(0, 4)) - Number(today.slice(0, 4))) * 12 + Number(start.slice(5, 7)) - Number(today.slice(5, 7));
     const period = getMonthPeriod(today, offset);
     return { start, end: period.start === start ? period.end : new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth() + 1, 0)).toISOString().slice(0, 10), label: period.label };
   }
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(start) || start.startsWith("0000")) return null;
-  const date = new Date(`${start}T00:00:00.000Z`);
-  if (!Number.isFinite(date.getTime()) || date.toISOString().slice(0, 10) !== start || start > today || getWeekPeriod(start, 0).start !== start) return null;
+  if (getWeekPeriod(start, 0).start !== start) return null;
   const currentWeek = getWeekPeriod(today, 0);
   const end = start === currentWeek.start ? today : new Date(date.getTime() + 6 * 86400000).toISOString().slice(0, 10);
   return { start, end, label: start === currentWeek.start ? "This week" : "Week of " + start };
 }
 
-function previousPeriod(type: "week" | "month", selectedStart: string) {
+function previousPeriod(type: PeriodType, selectedStart: string) {
+  if (type === "day") return getDayPeriod(selectedStart, -1).start;
+  if (type === "year") return getYearPeriod(selectedStart, -1).start;
   if (type === "week") return new Date(new Date(`${selectedStart}T00:00:00.000Z`).getTime() - 7 * 86400000).toISOString().slice(0, 10);
   const date = new Date(`${selectedStart}T00:00:00.000Z`);
   return new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth() - 1, 1)).toISOString().slice(0, 10);
@@ -47,7 +59,7 @@ function narrativeFallback(current: NonNullable<ReturnType<typeof parsePeriodSum
 }
 
 export async function generateRecap(typeInput: string, startInput: string): Promise<RecapResult> {
-  const type = z.enum(["week", "month"]).safeParse(typeInput);
+  const type = z.enum(["day", "week", "month", "year"]).safeParse(typeInput);
   const start = z.string().max(10).safeParse(startInput);
   if (!type.success || !start.success) return { ok: false, message: "Choose a valid reporting period." };
   const supabase = await createSupabaseServerClient();

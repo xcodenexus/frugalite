@@ -3,6 +3,7 @@ import type { TransactionExtraction } from "@/server/ai/types";
 import { normalizeAmount } from "@/lib/finance/money";
 import { resolveTransactionDate } from "@/lib/finance/date-period";
 import { getSaleClarification } from "@/lib/ai/sale-clarification";
+import { getScopeClarification, resolveFinanceScope } from "@/lib/ai/transaction-scope";
 import type { AssistantCategory, DraftMetadata, TransactionDraft } from "@/lib/ai/draft-schema";
 
 function validDate(value: string): boolean {
@@ -16,9 +17,12 @@ export function prepareTransactionDrafts(
   categories: AssistantCategory[],
   today: string,
   sourceMessage: string,
+  recentUserMessages: string[] = [],
 ): { clarification: string | null; metadata: DraftMetadata | null } {
   const saleClarification = getSaleClarification(sourceMessage, extraction.transactions);
   if (saleClarification) return { clarification: saleClarification, metadata: null };
+  const scopeClarification = getScopeClarification(sourceMessage, recentUserMessages);
+  if (scopeClarification && extraction.transactions.length) return { clarification: scopeClarification, metadata: null };
   if (!extraction.transactions.length) return { clarification: null, metadata: null };
   if (extraction.clarification_required) return { clarification: extraction.reply, metadata: null };
   const drafts: TransactionDraft[] = [];
@@ -40,7 +44,7 @@ export function prepareTransactionDrafts(
       amount,
       transaction_date: date,
       kind: transaction.kind as TransactionDraft["kind"],
-      scope: transaction.scope,
+      scope: resolveFinanceScope(sourceMessage, recentUserMessages, transaction.scope),
       category_id: categoryRequired ? category!.id : null,
       category_name: categoryRequired ? category!.name : "Savings contribution",
       merchant_or_recipient: transaction.merchant_or_recipient,

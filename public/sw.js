@@ -1,5 +1,5 @@
-const CACHE_NAME = "frugalite-public-shell-v1";
-const PUBLIC_FILES = ["/offline.html", "/manifest.webmanifest", "/icon.svg"];
+const CACHE_NAME = "frugalite-public-shell-v2";
+const PUBLIC_FILES = ["/offline.html", "/manifest.webmanifest", "/icon.svg", "/icons/frugalite-192.png", "/icons/frugalite-512.png", "/icons/frugalite-maskable-512.png", "/apple-touch-icon.png"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(PUBLIC_FILES)).then(() => self.skipWaiting()));

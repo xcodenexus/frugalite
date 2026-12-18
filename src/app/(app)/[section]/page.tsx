@@ -2,11 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, Sparkles } from "lucide-react";
 
-const sections: Record<string, { title: string; eyebrow: string; description: string }> = {
-  budgets: { title: "Budgets", eyebrow: "SPENDING PLAN", description: "Set category limits and track real spending against them." },
-  recaps: { title: "Financial Recaps", eyebrow: "YOUR FINANCIAL STORY", description: "Review weekly and monthly patterns from verified records." },
-  settings: { title: "Settings", eyebrow: "YOUR ACCOUNT", description: "Manage your profile, currency, and security preferences." },
-};
+const sections: Record<string, { title: string; eyebrow: string; description: string }> = {};
 
 export function generateMetadata({ params }: { params: Promise<{ section: string }> }): Promise<Metadata> {
   return params.then(({ section }) => ({ title: sections[section]?.title ?? "Page not found" }));

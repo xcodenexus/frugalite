@@ -3,9 +3,9 @@ import Link from "next/link";
 import { ArrowRight, ArrowUpRight, BriefcaseBusiness, CircleDollarSign, TrendingDown, TrendingUp } from "lucide-react";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { getLagosToday, getMonthPeriod } from "@/lib/finance/date-period";
-import { formatCurrency, fromMinorUnits, toMinorUnits } from "@/lib/finance/money";
+import { amountChange, formatCurrency, fromMinorUnits, toMinorUnits } from "@/lib/finance/money";
 import { parsePeriodSummary, type PeriodSummary } from "@/lib/finance/period-summary";
-import { amountChange, CategoryDonut, SpendingTrendChart } from "@/components/insights/summary-charts";
+import { CategoryDonut, SpendingTrendChart } from "@/components/insights/summary-charts";
 
 export const metadata: Metadata = { title: "Analytics" };
 

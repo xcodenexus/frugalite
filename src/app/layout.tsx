@@ -7,6 +7,15 @@ export const metadata: Metadata = {
   description: "A calmer way to understand and manage your money.",
   applicationName: "Frugalite",
   manifest: "/manifest.webmanifest",
+  icons: {
+    icon: [
+      { url: "/icon.svg", type: "image/svg+xml" },
+      { url: "/icons/frugalite-192.png", sizes: "192x192", type: "image/png" },
+      { url: "/icons/frugalite-512.png", sizes: "512x512", type: "image/png" },
+    ],
+    apple: "/apple-touch-icon.png",
+  },
+  appleWebApp: { capable: true, statusBarStyle: "default", title: "Frugalite" },
 };
 
 export const viewport: Viewport = {

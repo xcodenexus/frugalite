@@ -18,6 +18,20 @@ function monthStart(year: number, monthIndex: number): string {
   return isoDate(new Date(Date.UTC(year, monthIndex, 1)));
 }
 
+export function getDayPeriod(today: string, offset = 0): ReportingPeriod {
+  const start = shiftDays(today, offset);
+  const label = offset === 0 ? "Today" : new Intl.DateTimeFormat("en-NG", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" }).format(utcDate(start));
+  return { start, end: start, label };
+}
+
+export function getYearPeriod(today: string, offset = 0): ReportingPeriod {
+  const current = utcDate(today);
+  const year = current.getUTCFullYear() + offset;
+  const start = `${year}-01-01`;
+  const end = offset === 0 ? today : `${year}-12-31`;
+  return { start, end, label: String(year) };
+}
+
 export function getMonthPeriod(today: string, offset = 0): ReportingPeriod {
   const current = utcDate(today);
   const start = monthStart(current.getUTCFullYear(), current.getUTCMonth() + offset);
