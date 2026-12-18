@@ -7,7 +7,7 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Frugalite — Your money, in context",
+  title: "Frugalite",
   description: "Track income and spending, understand your patterns, and keep your records clear with Frugalite.",
 };
 
