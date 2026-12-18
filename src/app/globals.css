@@ -233,9 +233,11 @@
 .marketing-section-heading h2,.marketing-assistant h2{margin:12px 0;font-size:clamp(29px,3.8vw,42px);line-height:1.12;letter-spacing:-1.5px}
 .marketing-section-heading>p:last-child{margin:0;color:#796b62;font-size:15px;line-height:1.6}
 .marketing-steps{width:min(1050px,100%);margin:0 auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
-.marketing-steps article{min-height:174px;padding:23px;border:1px solid #eadfd6;border-radius:14px;background:#fffdfa}
+.marketing-steps article{min-height:174px;padding:23px;border:1px solid #eadfd6;border-radius:14px;background:#fffdfa;transition:border-color .2s,box-shadow .2s}
+.marketing-steps article:hover{border-color:#d4bfad;box-shadow:0 8px 28px rgba(74,44,27,.08)}
+.step-icon{width:40px;height:40px;display:grid;place-items:center;border-radius:11px;background:#fff0e5;color:#a53b0b;margin-bottom:6px}
 .step-number{color:#a65b37;font-size:11px;font-weight:760;letter-spacing:1.1px}
-.marketing-steps h3{margin:17px 0 8px;font-size:17px;letter-spacing:-.3px}
+.marketing-steps h3{margin:12px 0 8px;font-size:17px;letter-spacing:-.3px}
 .marketing-steps p{margin:0;color:#7f7167;font-size:13px;line-height:1.65}
 .marketing-assistant{width:min(1050px,100%);margin:0 auto;padding:78px 34px;display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,.8fr);align-items:center;gap:50px}
 .marketing-assistant-copy>p:not(.marketing-eyebrow){max-width:470px;color:#796b62;font-size:15px;line-height:1.7}
@@ -245,10 +247,37 @@
 .example-chat-header>span{display:grid;gap:3px}.example-chat-header b{font-size:12px}.example-chat-header small{color:#96877d;font-size:10px}
 .example-chat-bubble{max-width:90%;margin-top:14px;padding:11px 13px;border:1px solid #f0e1d5;border-radius:12px;background:#fff8f2;font-size:13px;line-height:1.5}
 .example-chat-bubble.user{margin-left:auto;background:#fff0e5}.example-chat-bubble.assistant{background:#fffdfa}
+.example-draft-label{display:flex;align-items:center;gap:5px;color:#3c7458;font-size:11px;font-weight:700;letter-spacing:.3px}
+.example-draft-label svg{flex:none}
+.example-draft-item{display:grid;gap:3px;margin-top:8px;padding:10px 11px;border:1px solid #e3f0e3;border-radius:9px;background:#f5faf5}
+.example-draft-item b{font-size:12px;color:var(--ink)}.example-draft-item small{color:#6a8a6a;font-size:10px}
 .example-chat-footnote{display:flex;align-items:center;gap:7px;margin-top:15px;color:#8c7e74;font-size:10px}
 .example-chat-footnote span{width:6px;height:6px;border-radius:50%;background:#52806a}
-.marketing-footer{width:min(1200px,100%);min-height:88px;margin:0 auto;padding:17px 34px;display:flex;align-items:center;gap:18px;border-top:1px solid #eee2d8}
-.marketing-footer>.marketing-brand{font-size:15px}.marketing-footer>span{margin-left:auto;color:#92847a;font-size:11px}
+.marketing-features{padding:72px 34px 82px;background:var(--canvas)}
+.marketing-features .marketing-section-heading{margin-bottom:38px}
+.marketing-features-grid{width:min(1050px,100%);margin:0 auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.marketing-features-grid article{padding:24px;border:1px solid #eadfd6;border-radius:14px;background:#fffdfa;transition:border-color .2s,box-shadow .2s}
+.marketing-features-grid article:hover{border-color:#d4bfad;box-shadow:0 8px 28px rgba(74,44,27,.08)}
+.feature-icon{width:40px;height:40px;display:grid;place-items:center;border-radius:11px;background:#fff0e5;color:#a53b0b;margin-bottom:10px}
+.marketing-features-grid h3{margin:0 0 7px;font-size:16px;letter-spacing:-.2px}
+.marketing-features-grid p{margin:0;color:#7f7167;font-size:13px;line-height:1.65}
+.marketing-cta-section{padding:72px 34px;background:linear-gradient(180deg,var(--canvas) 0%,#f4eee7 100%)}
+.marketing-cta-content{max-width:600px;margin:0 auto;text-align:center}
+.marketing-cta-content h2{margin:0 0 12px;font-size:clamp(29px,3.8vw,42px);line-height:1.12;letter-spacing:-1.5px}
+.marketing-cta-content>p{margin:0 0 28px;color:#796b62;font-size:15px;line-height:1.6}
+.marketing-cta-actions{display:flex;align-items:center;justify-content:center;gap:23px;flex-wrap:wrap}
+.marketing-cta-actions .button{min-height:50px;padding:0 22px;font-size:15px}
+.marketing-footer{width:100%;border-top:1px solid #eee2d8;background:var(--canvas)}
+.marketing-footer-inner{width:min(1200px,100%);margin:0 auto;padding:40px 34px 28px;display:flex;align-items:flex-start;justify-content:space-between;gap:40px}
+.marketing-footer-brand{display:flex;flex-direction:column;gap:8px}
+.marketing-footer-tagline{color:#92847a;font-size:12px}
+.marketing-footer-links{display:flex;gap:60px}
+.marketing-footer-links>div{display:flex;flex-direction:column;gap:9px}
+.marketing-footer-links b{font-size:11px;color:#8a7b71;letter-spacing:.8px;text-transform:uppercase;margin-bottom:2px}
+.marketing-footer-links a{color:#69594e;font-size:13px;text-decoration:none;transition:color .15s}
+.marketing-footer-links a:hover{color:var(--brand)}
+.marketing-footer-bottom{width:min(1200px,100%);margin:0 auto;padding:14px 34px 20px;border-top:1px solid #eee2d8}
+.marketing-footer-bottom span{color:#a7978c;font-size:11px}
 .install-control{position:relative}.install-app-button{min-height:38px;display:inline-flex;align-items:center;gap:7px;padding:0 11px;border:1px solid #e8d7c9;border-radius:8px;background:#fffdfa;color:#7c4a30;font-size:12px;font-weight:650;cursor:pointer}
 .install-app-button:hover{border-color:#d1a78d;background:#fff7f0}.install-installed{color:#578069;font-size:12px;font-weight:650}
 .install-help{position:absolute;right:0;bottom:calc(100% + 10px);z-index:8;width:min(310px,calc(100vw - 34px));padding:16px 40px 15px 16px;border:1px solid #e8d7c9;border-radius:11px;background:#fffdfa;box-shadow:0 14px 35px rgba(45,34,26,.16)}
@@ -295,7 +324,11 @@
   .marketing-hero{min-height:0;padding:50px 20px 54px;grid-template-columns:1fr;gap:22px}.marketing-copy h1{margin:16px 0 12px;font-size:clamp(42px,12vw,58px);letter-spacing:-2.5px}.marketing-intro{font-size:16px;line-height:1.6}.marketing-hero-actions{flex-wrap:wrap;gap:17px;margin-top:23px}.marketing-hero-actions .button{min-height:48px;font-size:14px}.marketing-trust{margin-top:22px;font-size:12px}
   .marketing-visual{min-height:380px}.marketing-paper{width:min(370px,90%);padding:22px 22px 16px}.marketing-note-card{right:0;bottom:10px;padding:10px}.marketing-note-card b{font-size:11px}.marketing-note-card small{font-size:10px}
   .marketing-how{padding:55px 20px 58px}.marketing-section-heading{margin-bottom:25px}.marketing-section-heading h2,.marketing-assistant h2{font-size:32px}.marketing-section-heading>p:last-child{font-size:14px}.marketing-steps{grid-template-columns:1fr;gap:10px}.marketing-steps article{min-height:0;padding:18px}.marketing-steps h3{margin:10px 0 6px;font-size:16px}.marketing-steps p{font-size:14px}
-  .marketing-assistant{padding:56px 20px;grid-template-columns:1fr;gap:24px}.marketing-assistant-copy>p:not(.marketing-eyebrow){font-size:14px}.marketing-chat-example{padding:15px}.example-chat-bubble{font-size:14px}.marketing-footer{min-height:0;padding:18px 20px;flex-wrap:wrap;gap:10px}.marketing-footer>span{margin-left:0;flex:1 1 140px;font-size:11px}.install-app-button{font-size:12px}
+  .marketing-features{padding:48px 20px 55px}.marketing-features-grid{grid-template-columns:1fr;gap:10px}.marketing-features-grid article{padding:18px}.marketing-features-grid h3{font-size:15px}
+  .marketing-assistant{padding:56px 20px;grid-template-columns:1fr;gap:24px}.marketing-assistant-copy>p:not(.marketing-eyebrow){font-size:14px}.marketing-chat-example{padding:15px}.example-chat-bubble{font-size:14px}
+  .marketing-cta-section{padding:52px 20px}.marketing-cta-content h2{font-size:28px}.marketing-cta-content>p{font-size:14px}.marketing-cta-actions .button{min-height:48px;font-size:14px;width:100%;justify-content:center}
+  .marketing-footer-inner{padding:28px 20px 20px;flex-direction:column;gap:24px}.marketing-footer-links{gap:40px}.marketing-footer-bottom{padding:12px 20px 16px}
+  .install-app-button{font-size:12px}
   .install-help{position:fixed;left:50%;right:auto;top:50%;bottom:auto;transform:translate(-50%,-50%);width:min(340px,calc(100vw - 32px));padding:20px 42px 20px 18px;border-radius:14px;box-shadow:0 24px 80px rgba(45,34,26,.26);z-index:100}.install-help strong{font-size:15px}.install-help p{font-size:14px;line-height:1.6}
 }
 @media(max-width:360px){
