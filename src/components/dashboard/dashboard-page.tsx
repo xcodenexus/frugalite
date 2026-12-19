@@ -47,11 +47,19 @@ export async function DashboardPage() {
     </div>
 
     <section className="balance-card" aria-label="Monthly cash flow">
-      <div className="balance-topline"><span>NET CASH FLOW · {currentPeriod.label.toUpperCase()}</span><span className="currency-pill">NGN</span></div>
-      <p className="balance-value">{current && hasActivity ? formatCurrency(current.net_cash_flow) : "—"}</p>
-      <p className="balance-note">Recorded income minus expenses and savings contributions.</p>
+      <div className="balance-topline"><span>{currentPeriod.label.toUpperCase()}</span><span className="currency-pill">NGN</span></div>
+      <div className="balance-hero">
+        <div className="balance-hero-item">
+          <span className="balance-hero-label"><ArrowDownLeft size={14} /> Total Income</span>
+          <p className="balance-value positive-value">{current && hasActivity ? formatCurrency(current.income) : "—"}</p>
+        </div>
+        <div className="balance-hero-divider" />
+        <div className="balance-hero-item">
+          <span className="balance-hero-label">Net Cash Flow</span>
+          <p className="balance-value">{current && hasActivity ? formatCurrency(current.net_cash_flow) : "—"}</p>
+        </div>
+      </div>
       <div className="balance-stats">
-        <div><span><ArrowDownLeft size={14} /> Income</span><strong>{current && hasActivity ? formatCurrency(current.income) : "—"}</strong></div>
         <div><span><ArrowUpRight size={14} /> Expenses</span><strong>{current && hasActivity ? formatCurrency(current.expenses) : "—"}</strong></div>
         <div><span><PiggyBank size={14} className="savings-icon" /> Savings</span><strong>{current && hasActivity ? formatCurrency(current.savings_contributions) : "—"}</strong></div>
       </div>
