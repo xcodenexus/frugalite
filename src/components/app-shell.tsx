@@ -40,7 +40,7 @@ export function AppShell({ children, displayName = "Your account" }: { children:
           {[
             { href: "/", label: "Home", icon: Home },
             { href: "/transactions", label: "Activity", icon: ReceiptText },
-            { href: "/assistant", label: "Frugalite", icon: null },
+            { href: "/assistant", label: "AI Chat", icon: null },
             { href: "/analytics", label: "Insights", icon: BarChart3 },
             { href: "/budgets", label: "Budgets", icon: WalletCards },
           ].map(({ href, label, icon: Icon }) => <Link key={href} href={href} prefetch aria-current={isActive(href) ? "page" : undefined} className={`bottom-nav-item ${href === "/assistant" ? "bottom-nav-ask" : ""} ${isActive(href) ? "bottom-nav-active" : ""}`}>{Icon ? <Icon size={17} strokeWidth={1.9} /> : <span className="bottom-nav-brand-icon"><BrandMark size={22} /></span>}<span>{label}</span></Link>)}
