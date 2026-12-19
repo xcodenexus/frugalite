@@ -60,6 +60,6 @@ export function InstallAppButton() {
 
   return <div className="install-control">
     <button type="button" className="install-app-button" onClick={install} aria-expanded={helpOpen} aria-controls="install-help"><Download size={15} /> Add to Home Screen</button>
-    {helpOpen && <div className="install-help" id="install-help" role="status"><button type="button" className="install-help-close" onClick={() => setHelpOpen(false)} aria-label="Close install instructions"><X size={15} /></button><strong>Install Frugalite</strong><p>Open your browser menu and choose <b>Install app</b> or <b>Add to Home Screen</b>. On iPhone, tap Share, then Add to Home Screen.</p></div>}
+    {helpOpen && <div className="install-help" id="install-help" role="status"><button type="button" className="install-help-close" onClick={() => setHelpOpen(false)} aria-label="Close install instructions"><X size={15} /></button><strong>Install Frugalite</strong><p><b>Chrome (Android):</b> Tap the <b>⋮</b> menu at the top-right, then tap <b>&quot;Add to Home screen&quot;</b> or <b>&quot;Install app&quot;</b>.</p><p><b>Samsung Internet:</b> Tap the <b>☰</b> menu, then <b>&quot;Add page to&quot; → &quot;Home screen&quot;</b>.</p><p><b>iPhone (Safari):</b> Tap the <b>Share</b> icon, scroll down and tap <b>&quot;Add to Home Screen&quot;</b>.</p></div>}
   </div>;
 }
