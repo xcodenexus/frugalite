@@ -63,12 +63,16 @@ export function DashboardAssistantWidget({
     const temporaryMessageId = crypto.randomUUID();
     setNotice("");
     startTransition(async () => {
-      addOptimisticMessage({ id: temporaryMessageId, role: "user", content });
-      const result = await sendAssistantMessage(formData);
-      setNotice(result.message);
-      if (result.ok) {
-        setMessage("");
-        router.refresh();
+      try {
+        addOptimisticMessage({ id: temporaryMessageId, role: "user", content });
+        const result = await sendAssistantMessage(formData);
+        setNotice(result.message);
+        if (result.ok) {
+          setMessage("");
+          router.refresh();
+        }
+      } catch (_e) {
+        setNotice("Something went wrong. Please try again.");
       }
     });
   }

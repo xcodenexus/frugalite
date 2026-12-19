@@ -24,9 +24,13 @@ export function BudgetsManager({ categories, budgets, goals, periodStart, today,
     const data = new FormData(event.currentTarget);
     data.set("period_start", periodStart);
     startTransition(async () => {
-      const result = await saveBudget(data);
-      setMessage(result);
-      if (result.ok) { setShowBudgetForm(false); router.refresh(); }
+      try {
+        const result = await saveBudget(data);
+        setMessage(result);
+        if (result.ok) { setShowBudgetForm(false); router.refresh(); }
+      } catch (_e) {
+        setMessage({ ok: false, message: "Something went wrong. Please try again." });
+      }
     });
   }
 
@@ -34,20 +38,40 @@ export function BudgetsManager({ categories, budgets, goals, periodStart, today,
     event.preventDefault();
     const data = new FormData(event.currentTarget);
     startTransition(async () => {
-      const result = await createFinancialGoal(data);
-      setMessage(result);
-      if (result.ok) { setShowGoalForm(false); router.refresh(); }
+      try {
+        const result = await createFinancialGoal(data);
+        setMessage(result);
+        if (result.ok) { setShowGoalForm(false); router.refresh(); }
+      } catch (_e) {
+        setMessage({ ok: false, message: "Something went wrong. Please try again." });
+      }
     });
   }
 
   function removeBudget(budget: Budget) {
     if (!window.confirm(`Remove the ${budget.category_name} budget?`)) return;
-    startTransition(async () => { const result = await deleteBudget(budget.id); setMessage(result); if (result.ok) router.refresh(); });
+    startTransition(async () => {
+      try {
+        const result = await deleteBudget(budget.id);
+        setMessage(result);
+        if (result.ok) router.refresh();
+      } catch (_e) {
+        setMessage({ ok: false, message: "Could not delete. Please try again." });
+      }
+    });
   }
 
   function removeGoal(goal: Goal) {
-    if (!window.confirm(`Archive “${goal.name}”? Its contributions stay in your transaction history.`)) return;
-    startTransition(async () => { const result = await archiveGoal(goal.id); setMessage(result); if (result.ok) router.refresh(); });
+    if (!window.confirm(`Archive "${goal.name}"? Its contributions stay in your transaction history.`)) return;
+    startTransition(async () => {
+      try {
+        const result = await archiveGoal(goal.id);
+        setMessage(result);
+        if (result.ok) router.refresh();
+      } catch (_e) {
+        setMessage({ ok: false, message: "Could not archive. Please try again." });
+      }
+    });
   }
 
   return <div className="page-stack">

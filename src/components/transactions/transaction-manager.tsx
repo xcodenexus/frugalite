@@ -91,21 +91,29 @@ export function TransactionManager({
     setIdempotencyKey(submissionKey);
     formData.set("idempotency_key", submissionKey);
     startTransition(async () => {
-      const result = editingId ? await updateTransaction(formData) : await createTransaction(formData);
-      setMessage(result);
-      if (result.ok) {
-        resetForm();
-        router.refresh();
+      try {
+        const result = editingId ? await updateTransaction(formData) : await createTransaction(formData);
+        setMessage(result);
+        if (result.ok) {
+          resetForm();
+          router.refresh();
+        }
+      } catch (_e) {
+        setMessage({ ok: false, message: "Something went wrong. Please try again." });
       }
     });
   }
 
   function removeTransaction(transaction: TransactionItem) {
-    if (!window.confirm(`Delete “${transaction.description}”? You can review its saved history later.`)) return;
+    if (!window.confirm(`Delete "${transaction.description}"? You can review its saved history later.`)) return;
     startTransition(async () => {
-      const result = await deleteTransaction(transaction.id);
-      setMessage(result);
-      if (result.ok) router.refresh();
+      try {
+        const result = await deleteTransaction(transaction.id);
+        setMessage(result);
+        if (result.ok) router.refresh();
+      } catch (_e) {
+        setMessage({ ok: false, message: "Could not delete. Please try again." });
+      }
     });
   }
 

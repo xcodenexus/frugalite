@@ -26,3 +26,11 @@ test("a short scope answer applies to the user's prior transaction", () => {
   assert.equal(resolveFinanceScope("business", history, "personal"), "business");
   assert.equal(resolveFinanceScope("personal", history, "business"), "personal");
 });
+
+test("mixed-scope messages trust AI per-transaction scope (no override, no clarification)", () => {
+  const mixed = "I paid 3400 for domain for business and also 1k for transport";
+  assert.equal(inferFinanceScope(mixed), null, "should not pick a single scope for mixed messages");
+  assert.equal(getScopeClarification(mixed), null, "should not ask for clarification on mixed-scope");
+  assert.equal(resolveFinanceScope(mixed, [], "business"), "business", "should trust AI fallback for business item");
+  assert.equal(resolveFinanceScope(mixed, [], "personal"), "personal", "should trust AI fallback for personal item");
+});

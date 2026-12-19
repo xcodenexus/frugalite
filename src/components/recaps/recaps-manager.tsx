@@ -66,9 +66,13 @@ export function RecapsManager({ today, dayStart, monthStart, weekStart, yearStar
   function switchType(next: PeriodType) { setType(next); setStart(getPeriodStart(next, today)); setResult(null); }
   function create() {
     transition(async () => {
-      const response = await generateRecap(type, start);
-      setResult(response);
-      if (response.ok) router.refresh();
+      try {
+        const response = await generateRecap(type, start);
+        setResult(response);
+        if (response.ok) router.refresh();
+      } catch (_e) {
+        setResult({ ok: false, message: "Something went wrong. Please try again." });
+      }
     });
   }
 

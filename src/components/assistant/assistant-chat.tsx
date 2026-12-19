@@ -45,11 +45,15 @@ export function AssistantChat({ conversationId, messages, aiConfigured }: { conv
     }
     const formData = new FormData(event.currentTarget);
     startTransition(async () => {
-      const response = await sendAssistantMessage(formData);
-      setResult(response);
-      if (response.ok) {
-        setMessage("");
-        router.refresh();
+      try {
+        const response = await sendAssistantMessage(formData);
+        setResult(response);
+        if (response.ok) {
+          setMessage("");
+          router.refresh();
+        }
+      } catch (_e) {
+        setResult({ ok: false, message: "Something went wrong. Please try again." });
       }
     });
   }
@@ -57,10 +61,15 @@ export function AssistantChat({ conversationId, messages, aiConfigured }: { conv
   function handleConfirm(id: string) {
     setConfirmingId(id);
     startTransition(async () => {
-      const response = await confirmAssistantDrafts(id);
-      setResult(response);
-      setConfirmingId(null);
-      if (response.ok) router.refresh();
+      try {
+        const response = await confirmAssistantDrafts(id);
+        setResult(response);
+        if (response.ok) router.refresh();
+      } catch (_e) {
+        setResult({ ok: false, message: "Could not save. Please try again." });
+      } finally {
+        setConfirmingId(null);
+      }
     });
   }
 
