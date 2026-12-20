@@ -15,8 +15,9 @@
     "lint": "eslint .",
     "test:e2e:headed": "playwright test --headed",
     "test:e2e:ui": "playwright test --ui",
+    "test:sale-resolution": "node --experimental-strip-types --test src/lib/ai/sale-resolution.test.ts",
     "test:scope": "node --experimental-strip-types --test src/lib/ai/transaction-scope.test.ts",
-    "test": "node --experimental-strip-types --test src/lib/finance/calculations.test.ts src/lib/finance/date-period.test.ts src/lib/ai/offline-preview.test.ts src/lib/ai/sale-clarification.test.ts src/lib/ai/transaction-scope.test.ts"
+    "test": "node --experimental-strip-types --test src/lib/finance/calculations.test.ts src/lib/finance/date-period.test.ts src/lib/ai/offline-preview.test.ts src/lib/ai/sale-clarification.test.ts src/lib/ai/transaction-scope.test.ts src/lib/ai/sale-resolution.test.ts src/lib/ai/category-match.test.ts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.7.0",
